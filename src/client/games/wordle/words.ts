@@ -1,0 +1,83 @@
+/**
+ * Wordle word lists: a small curated set of common 5-letter English words.
+ * Split into answers (common everyday words) and accepted guesses (answers
+ * + extra valid words). Kept compact for bundle size; expandable later.
+ *
+ * @module @dsh-external/dsh-d399/client/games/wordle/words
+ */
+
+/** Words eligible as the hidden answer (curated, common, recognizable). */
+export const ANSWER_WORDS: readonly string[] = [
+  'APPLE', 'BRAVE', 'CRANE', 'DREAM', 'EAGLE', 'FLAME', 'GHOST', 'HEART',
+  'IVORY', 'JOLLY', 'KNIFE', 'LEMON', 'MAGIC', 'NIGHT', 'OCEAN', 'PIANO',
+  'QUEEN', 'RIVER', 'STORM', 'TIGER', 'UNION', 'VOICE', 'WATER', 'YOUTH',
+  'ZEBRA', 'BLAZE', 'CLOUD', 'DANCE', 'EARTH', 'FROST', 'GLOVE', 'HONEY',
+  'JUICE', 'KARMA', 'LIGHT', 'MOUSE', 'NOVEL', 'PEARL', 'QUILT', 'ROBOT',
+  'SHINE', 'TRUTH', 'UNITY', 'VITAL', 'WHEEL', 'YIELD', 'BREAD', 'CHESS',
+]
+
+/** All accepted guesses (answers + extra valid 5-letter words). */
+export const ACCEPTED_WORDS: readonly string[] = [
+  ...ANSWER_WORDS,
+  'ABACK', 'ABASE', 'ABOUT', 'ABOVE', 'ACTOR', 'ADMIT', 'AFTER', 'AGAIN',
+  'AGENT', 'AGREE', 'ALERT', 'ALIEN', 'ALIVE', 'ALLOW', 'ALONE', 'ALONG',
+  'AMONG', 'ANGER', 'ANGLE', 'APART', 'ARENA', 'ARGUE', 'ARISE', 'ASIDE',
+  'ASSET', 'AVOID', 'AWAKE', 'AWARD', 'AWARE', 'BADGE', 'BAKER', 'BASIC',
+  'BEACH', 'BEAST', 'BEGIN', 'BEING', 'BELIE', 'BENCH', 'BIRTH', 'BLACK',
+  'BLAME', 'BLIND', 'BLOCK', 'BLOOD', 'BOARD', 'BOOST', 'BOOTH', 'BOUND',
+  'BRAIN', 'BRAND', 'BRASS', 'BRAVE', 'BREAD', 'BREAK', 'BRICK', 'BRIEF',
+  'BRING', 'BROAD', 'BROWN', 'BUILD', 'BUILT', 'BUYER', 'CABLE', 'CARRY',
+  'CATCH', 'CHAIN', 'CHAIR', 'CHARM', 'CHART', 'CHASE', 'CHEAP', 'CHECK',
+  'CHESS', 'CHIEF', 'CHILD', 'CHINA', 'CHOSE', 'CIVIL', 'CLAIM', 'CLASS',
+  'CLEAN', 'CLEAR', 'CLICK', 'CLOCK', 'CLOSE', 'CLOTH', 'CLOUD', 'COACH',
+  'COAST', 'COULD', 'COUNT', 'COURT', 'COVER', 'CRAFT', 'CRASH', 'CRAZY',
+  'CREAM', 'CRIME', 'CROSS', 'CROWD', 'CROWN', 'CRUDE', 'CURVE', 'CYCLE',
+  'DAILY', 'DANCE', 'DEATH', 'DELAY', 'DEPTH', 'DOUBT', 'DOZEN', 'DRAFT',
+  'DRAMA', 'DRAWN', 'DRESS', 'DRILL', 'DRINK', 'DRIVE', 'DROVE', 'EAGER',
+  'EARLY', 'EARTH', 'EIGHT', 'ELITE', 'EMPTY', 'ENEMY', 'ENJOY', 'ENTER',
+  'ENTRY', 'EQUAL', 'ERROR', 'EVENT', 'EVERY', 'EXIST', 'EXTRA', 'FAITH',
+  'FALSE', 'FAULT', 'FIBER', 'FIELD', 'FIFTH', 'FIFTY', 'FIGHT', 'FINAL',
+  'FIRST', 'FIXED', 'FLASH', 'FLEET', 'FLOOR', 'FLUID', 'FOCUS', 'FORCE',
+  'FORTH', 'FORTY', 'FORUM', 'FOUND', 'FRAME', 'FRANK', 'FRAUD', 'FRESH',
+  'FRONT', 'FROST', 'FRUIT', 'FULLY', 'FUNNY', 'GIANT', 'GIVEN', 'GLASS',
+  'GLOBE', 'GOING', 'GRACE', 'GRADE', 'GRAND', 'GRANT', 'GRASS', 'GREAT',
+  'GREEN', 'GROSS', 'GROUP', 'GROWN', 'GUARD', 'GUESS', 'GUEST', 'GUIDE',
+  'HAPPY', 'HARSH', 'HEART', 'HEAVY', 'HENCE', 'HENRY', 'HORSE', 'HOTEL',
+  'HOUSE', 'HUMAN', 'IDEAL', 'IMAGE', 'INDEX', 'INNER', 'INPUT', 'ISSUE',
+  'JAPAN', 'JIMMY', 'JOINT', 'JONES', 'JUDGE', 'KNOWN', 'LABEL', 'LARGE',
+  'LASER', 'LATER', 'LAUGH', 'LAYER', 'LEARN', 'LEASE', 'LEAST', 'LEAVE',
+  'LEGAL', 'LEVEL', 'LEWIS', 'LIGHT', 'LIMIT', 'LINKS', 'LIVES', 'LOCAL',
+  'LOGIC', 'LOOSE', 'LOWER', 'LOYAL', 'LUCKY', 'LUNCH', 'LYING', 'MAGIC',
+  'MAJOR', 'MAKER', 'MARCH', 'MARIA', 'MATCH', 'MAYBE', 'MAYOR', 'MEANT',
+  'MEDIA', 'METAL', 'MIGHT', 'MINOR', 'MINUS', 'MIXED', 'MODEL', 'MONEY',
+  'MONTH', 'MORAL', 'MOTOR', 'MOUNT', 'MOUSE', 'MOUTH', 'MOVIE', 'MUSIC',
+  'NEEDS', 'NEVER', 'NEWLY', 'NIGHT', 'NOISE', 'NORTH', 'NOTED', 'NOVEL',
+  'NURSE', 'OCCUR', 'OCEAN', 'OFFER', 'OFTEN', 'ORDER', 'OTHER', 'OUGHT',
+  'PAINT', 'PANEL', 'PAPER', 'PARTY', 'PEACE', 'PETER', 'PHASE', 'PHONE',
+  'PHOTO', 'PIANO', 'PIECE', 'PILOT', 'PITCH', 'PLACE', 'PLAIN', 'PLANE',
+  'PLANT', 'PLATE', 'POINT', 'POUND', 'POWER', 'PRESS', 'PRICE', 'PRIDE',
+  'PRIME', 'PRINT', 'PRIOR', 'PRIZE', 'PROOF', 'PROUD', 'PROVE', 'QUEEN',
+  'QUEST', 'QUICK', 'QUIET', 'QUITE', 'RADIO', 'RAISE', 'RANGE', 'RAPID',
+  'RATIO', 'REACH', 'READY', 'REFER', 'RIGHT', 'RIVAL', 'RIVER', 'ROBIN',
+  'ROGER', 'ROMAN', 'ROUGH', 'ROUND', 'ROUTE', 'ROYAL', 'RURAL', 'SCALE',
+  'SCENE', 'SCOPE', 'SCORE', 'SENSE', 'SERVE', 'SEVEN', 'SHALL', 'SHAPE',
+  'SHARE', 'SHARP', 'SHEET', 'SHELF', 'SHELL', 'SHIFT', 'SHINE', 'SHIRT',
+  'SHOCK', 'SHOOT', 'SHORT', 'SHOWN', 'SIGHT', 'SINCE', 'SIXTH', 'SIXTY',
+  'SIZED', 'SKILL', 'SLEEP', 'SLIDE', 'SMALL', 'SMART', 'SMILE', 'SMITH',
+  'SMOKE', 'SOLID', 'SOLVE', 'SORRY', 'SOUND', 'SOUTH', 'SPACE', 'SPARE',
+  'SPEAK', 'SPEED', 'SPEND', 'SPENT', 'SPLIT', 'SPOKE', 'SPORT', 'STAFF',
+  'STAGE', 'STAKE', 'STAND', 'START', 'STATE', 'STEAM', 'STEEL', 'STICK',
+  'STILL', 'STOCK', 'STONE', 'STOOD', 'STORE', 'STORM', 'STORY', 'STRIP',
+  'STUCK', 'STUDY', 'STUFF', 'STYLE', 'SUGAR', 'SUITE', 'SUPER', 'SWEET',
+  'TABLE', 'TAKEN', 'TASTE', 'TAXES', 'TEACH', 'TEETH', 'TERRY', 'TEXAS',
+  'THANK', 'THEFT', 'THEIR', 'THEME', 'THERE', 'THESE', 'THICK', 'THING',
+  'THINK', 'THIRD', 'THOSE', 'THREE', 'THREW', 'THROW', 'TIGER', 'TIGHT',
+  'TIMER', 'TIRED', 'TITLE', 'TODAY', 'TOPIC', 'TOTAL', 'TOUCH', 'TOUGH',
+  'TOWER', 'TRACK', 'TRADE', 'TRAIN', 'TREAT', 'TREND', 'TRIAL', 'TRIED',
+  'TRIES', 'TRUCK', 'TRULY', 'TRUST', 'TRUTH', 'TWICE', 'UNDER', 'UNDUE',
+  'UNION', 'UNITY', 'UNTIL', 'UPPER', 'UPSET', 'URBAN', 'USAGE', 'USUAL',
+  'VALID', 'VALUE', 'VIDEO', 'VIRUS', 'VISIT', 'VITAL', 'VOICE', 'WASTE',
+  'WATCH', 'WATER', 'WHEEL', 'WHERE', 'WHICH', 'WHILE', 'WHITE', 'WHOLE',
+  'WHOSE', 'WOMAN', 'WOMEN', 'WORLD', 'WORRY', 'WORSE', 'WORST', 'WORTH',
+  'WOULD', 'WOUND', 'WRITE', 'WRONG', 'WROTE', 'YIELD', 'YOUNG', 'YOUTH',
+]

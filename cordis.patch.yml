@@ -1,0 +1,10 @@
+# Insert dsh-d399 (贪玩蓝鲸): when the model is generating, a teaser pops up
+# in the bottom-right corner; clicking the button opens a game menu
+# (wordle / match-3 / custom webpages, extensible via the d399Games client service).
+- insert:
+    - id: dsh-d399
+      name: '@dsh-external/dsh-d399'
+      config:
+        message: '❤深❤夜❤寂❤寞❤，❤来❤玩❤ D399❤'
+        buttonText: '来♂'
+        enabled: true

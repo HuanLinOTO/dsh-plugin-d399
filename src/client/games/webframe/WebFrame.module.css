@@ -1,0 +1,33 @@
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 360px;
+  background: #0f1117;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.frame {
+  flex: 1;
+  width: 100%;
+  min-height: 360px;
+  border: none;
+  background: #fff;
+  pointer-events: auto;
+}
+
+.openExternal {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  background: #0009;
+  color: #e8e8e8;
+  border-radius: 6px;
+  font-size: 11px;
+  text-decoration: none;
+  pointer-events: auto;
+  backdrop-filter: blur(4px);
+}
+.openExternal:hover { background: #000c; color: #fff; }

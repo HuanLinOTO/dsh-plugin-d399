@@ -1,0 +1,211 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+/* ── Teaser ─────────────────────────────────────────── */
+.teaser {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #1a1d24 0%, #2a1d3a 100%);
+  color: #e8e8e8;
+  border: 1px solid #4a3a6a;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(74, 158, 255, 0.1);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  pointer-events: auto;
+  animation: d399-slide-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes d399-slide-in {
+  from { transform: translateY(20px) scale(0.95); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.teaserMsg {
+  white-space: pre-wrap;
+  color: #c9b8e8;
+  font-weight: 500;
+}
+
+.teaserBtn {
+  background: #4a9eff;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.teaserBtn:hover { background: #3a8eef; }
+.teaserBtn:active { transform: scale(0.95); }
+
+.teaserClose {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+.teaserClose:hover { color: #fff; background: #ffffff14; }
+
+/* ── Menu ───────────────────────────────────────────── */
+.menu {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(320px, 90vw);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: #0f1117;
+  color: #e8e8e8;
+  border: 1px solid #2a2d36;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  pointer-events: auto;
+  overflow: hidden;
+  animation: d399-pop 0.2s ease;
+}
+
+@keyframes d399-pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.menuHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #1e2128;
+}
+
+.menuTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.closeBtn:hover { color: #fff; background: #ffffff14; }
+
+.gameList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.empty {
+  color: #666;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.gameCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #1a1d24;
+  border: 1px solid #2a2d36;
+  border-radius: 10px;
+  color: #e8e8e8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+}
+.gameCard:hover {
+  background: #232631;
+  border-color: #4a9eff;
+}
+
+.gameIcon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.gameName {
+  flex: 1;
+}
+
+/* ── Game modal ─────────────────────────────────────── */
+.gameModal {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(480px, 92vw);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: #0f1117;
+  color: #e8e8e8;
+  border: 1px solid #2a2d36;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  pointer-events: auto;
+  overflow: hidden;
+  animation: d399-pop 0.2s ease;
+}
+
+.gameHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #1e2128;
+}
+
+.backBtn {
+  background: transparent;
+  border: none;
+  color: #4a9eff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.backBtn:hover { background: #ffffff14; }
+
+.gameTitle {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gameBody {
+  flex: 1;
+  overflow-y: auto;
+}
