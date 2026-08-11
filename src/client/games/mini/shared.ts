@@ -197,6 +197,49 @@ export const RIDDLES_CLASSIC: ReadonlyArray<{ q: string; a: string }> = [
   { q: '什么船从来不下水？', a: '宇宙飞船' },
 ]
 
+/** Trivia: this codebase (dsh-d399). */
+export const TRIVIA_CODEBASE: ReadonlyArray<{ q: string; options: readonly string[]; answer: number }> = [
+  { q: 'd399 游戏注册表服务叫什么？', options: ['d399Games', 'games', 'miniGames', 'arcade'], answer: 0 },
+  { q: '游戏组件必须接收什么 props？', options: ['onClose', 'onStart', 'ctx', 'session'], answer: 0 },
+  { q: 'mini 游戏如何绑定参数生成变体？', options: ['bind(Engine, props)', 'clone(Engine)', 'spread(Engine)', 'mixin(Engine)'], answer: 0 },
+  { q: '内置游戏注册入口函数叫什么？', options: ['registerBuiltinGames', 'registerGames', 'loadGames', 'initGames'], answer: 0 },
+  { q: '消消乐的棋盘尺寸是多少？', options: ['8×8', '6×6', '10×10', '4×4'], answer: 0 },
+  { q: 'Wordle 默认有几次猜词机会？', options: ['4', '5', '6', '7'], answer: 2 },
+  { q: '客户端 bundle 用什么工具构建？', options: ['tsdown', 'webpack', 'rollup', 'esbuild'], answer: 0 },
+  { q: '组件样式使用什么格式？', options: ['CSS Modules', 'Tailwind', 'styled-components', '内联样式'], answer: 0 },
+  { q: 'overlay 挂载到哪个 DOM 节点？', options: ['document.body', '#root', '.app', '#sidebar'], answer: 0 },
+  { q: '第三方插件如何注册新游戏？', options: ['inject [d399Games] 后 ctx.d399Games.register', '改 package.json', '提交 PR 合入', '写 CSS 样式'], answer: 0 },
+  { q: 'mini 引擎分散在几个文件里？', options: ['3', '1', '2', '4'], answer: 0 },
+  { q: '游戏菜单展示的数据来自哪里？', options: ['注册表快照', '硬编码列表', 'localStorage', '服务端接口'], answer: 0 },
+  { q: 'teaser 在什么时机弹出？', options: ['running false→true', 'running true→false', '页面加载时', '点击按钮时'], answer: 0 },
+  { q: 'mini catalog 共有多少款游戏？', options: ['190', '100', '150', '250'], answer: 0 },
+  { q: '本插件的 npm 包名是？', options: ['@dsh-external/dsh-d399', '@deepseek/d399', 'dsh-d399', '@d399/blue-whale'], answer: 0 },
+  { q: 'Wordle 中 present 表示什么？', options: ['字母对但位置错', '字母完全错误', '位置对字母对', '未使用该字母'], answer: 0 },
+  { q: '自定义网页书签存在哪里？', options: ['localStorage', 'indexedDB', 'cookies', 'sessionStorage'], answer: 0 },
+  { q: '插件的 host half（Node 侧）是什么？', options: ['空 apply', '定时任务', '数据库服务', 'SSR 渲染'], answer: 0 },
+  { q: '同类型游戏变体按什么字段折叠？', options: ['group', 'category', 'tag', 'kind'], answer: 0 },
+  { q: 'teaser 弹窗的默认按钮文字是？', options: ['来♂', '开始', '进入', '来玩'], answer: 0 },
+]
+
+/** Fill-in-the-blank quiz about this codebase. */
+export const QUIZ_CODEBASE: ReadonlyArray<{ q: string; a: string }> = [
+  { q: '游戏注册表服务叫什么？', a: 'd399games' },
+  { q: '游戏组件必需接收的 props 名？', a: 'onclose' },
+  { q: '把引擎绑定到参数生成变体的函数名？', a: 'bind' },
+  { q: '内置游戏注册入口函数名？', a: 'registerbuiltingames' },
+  { q: '消消乐网格的边长数字？', a: '8' },
+  { q: 'Wordle 允许的猜测次数？', a: '6' },
+  { q: '客户端 bundle 的构建工具名？', a: 'tsdown' },
+  { q: '组件样式文件的扩展名格式？（module + 样式语言）', a: 'module.css' },
+  { q: '游戏菜单里同类型变体折叠所依据的字段名？', a: 'group' },
+  { q: '自定义网页书签的存储 API 名？', a: 'localstorage' },
+  { q: '插件的 npm 组织前缀？', a: 'dsh-external' },
+  { q: 'mini catalog 中的游戏总数？', a: '190' },
+  { q: '本插件包的短名（dsh- 开头）？', a: 'dsh-d399' },
+  { q: 'Wordle 答案词表的导出常量名？', a: 'answer_words' },
+  { q: 'teaser 弹窗的默认按钮文案？', a: '来♂' },
+]
+
 /** Stable color palette used by many engines. */
 export const PALETTE: ReadonlyArray<string> = [
   '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c',

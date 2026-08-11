@@ -27,7 +27,9 @@ import {
   Hangman, WordScramble, Typing, Stroop, Riddle, Coin, Dice, Spinner, ColorPick, Slots,
   Blackjack, HighLow, War, CatClicker,
   WORDS_ANIMALS, WORDS_COUNTRIES, WORDS_FOOD, WORDS_MOVIES, WORDS_TECH, RIDDLES_CLASSIC,
+  QUIZ_CODEBASE,
 } from './engines-simple.tsx'
+import type { GameGroup } from '../../registry.ts'
 import {
   TicTacToe, Memory, Simon, LightsOut, SlidePuzzle, Peg, Mastermind,
   TwentyFour, Water, Hanoi, Connect4, Knight, Mines, Sudoku, Nonogram,
@@ -264,4 +266,89 @@ export const MINI_CATALOG: readonly Game[] = Object.freeze([
   { id: 'catch-5', name: '接物品 5×5', icon: '🧺', Component: bind(Catch, { size: 5, good: '⭐', bad: '💣', durationSec: 30 }) },
   { id: 'catch-7', name: '接物品 7×7', icon: '🧺', Component: bind(Catch, { size: 7, good: '🍎', bad: '🍂', durationSec: 45 }) },
   { id: 'catch-9', name: '接物品 9×9', icon: '🧺', Component: bind(Catch, { size: 9, good: '🪙', bad: '💀', durationSec: 60 }) },
+
+  // ── 13. Codebase quiz ────────────────────────────────────
+  { id: 'codebase-trivia', name: '代码库选择题', icon: '🧑‍💻', Component: bind(Trivia, { category: 'codebase', questions: 10 }) },
+  { id: 'codebase-fillblank', name: '代码库填空题', icon: '✍️', Component: bind(Riddle, { riddles: QUIZ_CODEBASE, title: '代码库填空' }) },
 ] satisfies Game[])
+
+/** One prefix/suffix rule mapping catalog ids to a foldable menu group. */
+export interface GroupRule {
+  /** Match games whose id starts with this string. */
+  prefix?: string
+  /** Match games whose id ends with this string. */
+  suffix?: string
+  /** The foldable group these games collapse into. */
+  group: GameGroup
+}
+
+/**
+ * Fold rules: same-family variants collapse into one menu group.
+ * Order matters — the FIRST matching rule wins, so longer/specific
+ * prefixes (e.g. `colorseq-` before `color-`) must come first.
+ * Games matching no rule render as standalone entries.
+ */
+export const GROUP_RULES: readonly GroupRule[] = Object.freeze([
+  { prefix: 'click-', group: { id: 'grp-click', name: '连点', icon: '🖱️' } },
+  { prefix: 'reaction-', group: { id: 'grp-reaction', name: '反应测试', icon: '⚡' } },
+  { prefix: 'aim-', group: { id: 'grp-aim', name: '瞄准训练', icon: '🎯' } },
+  { prefix: 'whack-', group: { id: 'grp-whack', name: '打地鼠', icon: '🐹' } },
+  { prefix: 'bubble-', group: { id: 'grp-bubble', name: '泡泡纸', icon: '🫧' } },
+  { prefix: 'etch-', group: { id: 'grp-etch', name: '画板', icon: '✏️' } },
+  { prefix: 'pixel-', group: { id: 'grp-pixel', name: '像素画', icon: '🎨' } },
+  { prefix: 'numguess-', group: { id: 'grp-numguess', name: '猜数字', icon: '🔢' } },
+  { prefix: 'math-', group: { id: 'grp-math', name: '数学测验', icon: '➗' } },
+  { prefix: 'trivia-', group: { id: 'grp-trivia', name: '知识问答', icon: '📚' } },
+  { prefix: 'hangman-', group: { id: 'grp-hangman', name: '猜单词', icon: '🕵️' } },
+  { prefix: 'scramble-', group: { id: 'grp-scramble', name: '字母重组', icon: '🔤' } },
+  { prefix: 'typing-', group: { id: 'grp-typing', name: '打字测试', icon: '⌨️' } },
+  { prefix: 'stroop-', group: { id: 'grp-stroop', name: '斯特鲁普', icon: '🧠' } },
+  { prefix: 'coin-', group: { id: 'grp-coin', name: '硬币连胜', icon: '🪙' } },
+  { prefix: 'dice-', group: { id: 'grp-dice', name: '骰子', icon: '🎲' } },
+  { prefix: 'spinner-', group: { id: 'grp-spinner', name: '轮盘', icon: '🎡' } },
+  { prefix: 'colorseq-', group: { id: 'grp-colorseq', name: '色序记忆', icon: '💡' } },
+  { prefix: 'color-', group: { id: 'grp-colorpick', name: '辨色', icon: '🌈' } },
+  { prefix: 'slots-', group: { id: 'grp-slots', name: '老虎机', icon: '🎰' } },
+  { prefix: 'war-', group: { id: 'grp-war', name: '战争卡牌', icon: '⚔️' } },
+  { suffix: '-clicker', group: { id: 'grp-clicker', name: '摸宠物', icon: '🐾' } },
+  { prefix: 'riddles', group: { id: 'grp-riddles', name: '脑筋急转弯', icon: '🤔' } },
+  { prefix: 'blackjack', group: { id: 'grp-blackjack', name: '21点', icon: '🃏' } },
+  { prefix: 'highlow', group: { id: 'grp-highlow', name: '大小猜牌', icon: '🃏' } },
+  { prefix: 'ttt-', group: { id: 'grp-ttt', name: '井字棋', icon: '⭕' } },
+  { prefix: 'memory-', group: { id: 'grp-memory', name: '记忆翻牌', icon: '🃏' } },
+  { prefix: 'simon-', group: { id: 'grp-simon', name: '西蒙', icon: '🎵' } },
+  { prefix: 'lights-', group: { id: 'grp-lights', name: '熄灯', icon: '💡' } },
+  { prefix: 'slide-', group: { id: 'grp-slide', name: '华容道', icon: '🔢' } },
+  { prefix: 'peg-', group: { id: 'grp-peg', name: '独立钻石', icon: '💎' } },
+  { prefix: 'mastermind-', group: { id: 'grp-mastermind', name: '大师码', icon: '🧩' } },
+  { prefix: '24game-', group: { id: 'grp-24', name: '算24点', icon: '🔢' } },
+  { prefix: 'water-', group: { id: 'grp-water', name: '倒水', icon: '🚰' } },
+  { prefix: 'hanoi-', group: { id: 'grp-hanoi', name: '汉诺塔', icon: '🗼' } },
+  { prefix: 'connect4-', group: { id: 'grp-connect4', name: '四连棋', icon: '🔴' } },
+  { prefix: 'knight-', group: { id: 'grp-knight', name: '骑士巡游', icon: '♞' } },
+  { prefix: 'mines-', group: { id: 'grp-mines', name: '扫雷', icon: '💣' } },
+  { prefix: 'sudoku-', group: { id: 'grp-sudoku', name: '数独', icon: '🔢' } },
+  { prefix: 'nonogram-', group: { id: 'grp-nonogram', name: '数织', icon: '🖼️' } },
+  { prefix: '2048-', group: { id: 'grp-2048', name: '2048', icon: '🔢' } },
+  { prefix: 'nqueens-', group: { id: 'grp-nqueens', name: 'N皇后', icon: '♛' } },
+  { prefix: 'pathfind-', group: { id: 'grp-pathfind', name: '寻路', icon: '🛤️' } },
+  { prefix: 'snake-', group: { id: 'grp-snake', name: '贪吃蛇', icon: '🐍' } },
+  { prefix: 'breakout-', group: { id: 'grp-breakout', name: '打砖块', icon: '🧱' } },
+  { prefix: 'pong-', group: { id: 'grp-pong', name: '弹球', icon: '🏓' } },
+  { prefix: 'flappy-', group: { id: 'grp-flappy', name: '飞翔小鸟', icon: '🐤' } },
+  { prefix: 'dodge-', group: { id: 'grp-dodge', name: '闪避', icon: '⬇️' } },
+  { prefix: 'dino-', group: { id: 'grp-dino', name: '恐龙跑酷', icon: '🦖' } },
+  { prefix: 'asteroids-', group: { id: 'grp-asteroids', name: '陨石躲避', icon: '☄️' } },
+  { prefix: 'maze-', group: { id: 'grp-maze', name: '迷宫', icon: '🌀' } },
+  { prefix: 'catch-', group: { id: 'grp-catch', name: '接物品', icon: '🧺' } },
+  { prefix: 'codebase-', group: { id: 'grp-codebase', name: '代码库问答', icon: '🧑‍💻' } },
+])
+
+/** Resolve the fold group for a catalog id (first matching rule, or null). */
+export function applyGroupRule(id: string): GameGroup | null {
+  for (const rule of GROUP_RULES) {
+    if (rule.prefix !== undefined && id.startsWith(rule.prefix)) return rule.group
+    if (rule.suffix !== undefined && id.endsWith(rule.suffix)) return rule.group
+  }
+  return null
+}

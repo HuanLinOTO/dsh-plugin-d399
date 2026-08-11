@@ -35,9 +35,9 @@
 | `src/client/games/mini/engines-simple.tsx` | 约 24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel/number/math/trivia/hangman/scramble/typing/stroop/riddle/coin/dice/spinner/color/slots/blackjack/highlow/war/cat-clicker + `bind(Engine, props)` 包装器 |
 | `src/client/games/mini/engines-strategy.tsx` | 约 18 引擎: ttt/memory/simon/lights/slide/peg/mastermind/24game/water/hanoi/connect4/knight/mines/sudoku/nonogram/2048/nqueens/pathfind |
 | `src/client/games/mini/engines-arcade.tsx` | 约 10 引擎: snake/breakout/pong/flappy/dodge/dino/asteroids/maze/colorseq/catch |
-| `src/client/games/mini/catalog.ts` | `MINI_CATALOG`: 190 条 `{id,name,icon,Component: bind(Engine, props)}` 静态数组 |
-| `src/client/games/mini/index.ts` | `registerMiniGames(registry)`: O(N) 注册 catalog 全部条目 |
-| `tests/mini.spec.ts` | catalog 条目数 ≥100、id 唯一、注册/销毁完整性 |
+| `src/client/games/mini/catalog.ts` | `MINI_CATALOG`: 192 条 `{id,name,icon,Component: bind(Engine, props)}` 静态数组 + `GROUP_RULES`/`applyGroupRule` 折叠规则 |
+| `src/client/games/mini/index.ts` | `registerMiniGames(registry)`: O(N) 注册 catalog 全部条目并附加 group 元数据 |
+| `tests/mini.spec.ts` | catalog 条目数 ≥100、id 唯一、折叠规则覆盖、注册/销毁完整性 |
 
 ## Commands
 
@@ -53,6 +53,15 @@ pnpm run bundle:client  # 只跑 tsdown，绕开 tsc 阶段（用于跳过 vendo
 每个 mini 引擎是标准 React 组件，接收 `GameProps & EngineProps`。`bind(Engine, props)` 返回仅接收 `GameProps` 的包装组件，把 `EngineProps` 闭包进去，作为 `Game.Component` 塞进注册表。同一引擎绑定不同参数即生成不同游戏条目（如 `Snake` × `{size, speedMs}` → 5 款贪吃蛇）。
 
 新增 mini 游戏不需要写新引擎——只要在 `catalog.ts` 加一行 `{ id, name, icon, Component: bind(SomeEngine, newProps) }`。新增引擎品类才需要往 `engines-*.tsx` 加组件 + 在 `shared.ts` 加纯逻辑。
+
+## 菜单折叠（GROUP_RULES）
+
+同族变体（同引擎多参数）折叠为一个菜单组：
+
+- `GROUP_RULES`（catalog.ts 末尾）按 id 前缀/后缀匹配分组，**首条命中生效**（如 `colorseq-` 必须排在 `color-` 前）；未命中规则的游戏为独立条目。
+- `registerMiniGames` 注册时把 `group` 附加到 Game 上；`D399Overlay` 的 `bucketGames` 把同组条目聚成一个可折叠组（组内单成员自动降级为普通卡片）。
+- 新增引擎时同步在 `GROUP_RULES` 加规则，并跑 `tests/mini.spec.ts`（断言所有 catalog 条目都能解析到组、组 id 唯一）。
+- 第三方插件注册游戏时带 `group: { id, name, icon }` 即可参与折叠。
 
 ## 生成状态检测
 

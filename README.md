@@ -2,7 +2,7 @@
 
 > ❤深❤夜❤寂❤寞❤，❤来❤玩❤ D399❤
 
-当模型正在生成响应时，右下角弹出一个蓝鲸游戏弹窗。点击「来♂」展开游戏菜单，内置 Wordle + 消消乐 + **190 款参数化小游戏**（覆盖反应/解谜/策略/街机/问答/卡牌等品类），并支持自定义网页书签。等待不再寂寞。
+当模型正在生成响应时，右下角弹出一个蓝鲸游戏弹窗。点击「来♂」展开游戏菜单，内置 Wordle + 消消乐 + **192 款参数化小游戏**（覆盖反应/解谜/策略/街机/问答/卡牌等品类，同族变体折叠成组），并支持自定义网页书签。等待不再寂寞。
 
 ## 功能
 
@@ -10,8 +10,9 @@
 - **内置游戏**：
   - **Wordle** — 6 次猜 5 字母英文词，绿/黄/灰三色反馈，内置常用词表，支持物理键盘 + 屏幕键盘。
   - **消消乐** — 8×8 六色网格，点选相邻方块交换，三同色消除 + 重力下落 + 连锁。
-  - **190 款参数化小游戏** — 见下方 [游戏目录](#游戏目录)。
-- **可拓展**：暴露 `ctx.d399Games` 客户端服务，第三方插件可通过 `inject: ['d399Games']` 注册更多游戏。
+  - **190 款参数化小游戏 + 2 款代码库问答** — 见下方 [游戏目录](#游戏目录)。
+- **同族变体折叠**：菜单里同类型的变体（如 5 款贪吃蛇）折叠为一个可展开的组，组头显示名称与变体数量，默认收起，支持「全部展开/全部收起」。
+- **可拓展**：暴露 `ctx.d399Games` 客户端服务，第三方插件可通过 `inject: ['d399Games']` 注册更多游戏；游戏条目带可选 `group` 字段即可参与折叠。
 
 ## 游戏目录
 
@@ -22,7 +23,7 @@
 | 反应/瞄准 | Clicker / Reaction / Aim | 8 | 连点 100、反应 5 轮、瞄准 30 靶 |
 | 节奏/治愈 | WhackAMole / BubbleWrap / Etch / PixelArt | 11 | 打地鼠 60s、泡泡 8×8、画板 32、像素 16×16 |
 | 数字/数学 | NumberGuess / MathQuiz | 9 | 猜数字 1-1000、加减乘除各 10/20 题 |
-| 问答 | Trivia（6 类） | 6 | 历史/科学/地理/体育/电影/文学 |
+| 问答 | Trivia（7 类） | 7 | 历史/科学/地理/体育/电影/文学/代码库 |
 | 文字 | Hangman / WordScramble / Typing | 20 | 猜词（动物/国家/食物/电影/科技，含 hard 变体）、字母重组、打字测试（短/长/全字母句） |
 | 记忆/认知 | Stroop / Riddle / Simon / ColorSeq | 8 | 斯特鲁普读字/说色、脑筋急转弯、西蒙 5/10/15 回合、色序 3/5/8 |
 | 博弈/概率 | Coin / Dice / Spinner / ColorPick / Slots | 13 | 硬币 3/5/7 连、骰子 2-5 颗、轮盘 4-12 格、辨色、水果/数字/表情机 |
@@ -31,8 +32,13 @@
 | 策略 | TicTacToe / Memory / Connect4 | 22 | 井字棋 3×3—6×6 + AI 变体、记忆翻牌（动物/食物/符号/水果 × 6/8/12 对）、四连棋 5×5—7×6 + AI |
 | 解谜 | LightsOut / SlidePuzzle / Peg / Mastermind / TwentyFour / Water / Hanoi / Sudoku / Nonogram / 2048 / NQueens / Pathfind | 49 | 熄灯 3×3—5×5、华容道 3×3—5×5、独立钻石 5/7、大师码 3-5 位、算 24 点 3/5/10 题、倒水（4 种配置）、汉诺塔 3-6 盘、数独 4×4/6×6、数织 5/7/8、2048 目标 128-2048、N 皇后 4-8、寻路 4×4—7×7 |
 | 街机 | Snake / Breakout / Pong / Flappy / Dodge / Dino / Asteroids / Maze / Catch | 34 | 贪吃蛇 10-20、打砖块易/中/难、弹球慢/快、飞翔易/中/难、闪避 5/7/9、恐龙慢/中/快、陨石 3/5/8 颗、迷宫 5-12、接物品 5/7/9 |
+| 代码库 | Trivia(codebase) / Riddle(codebase) | 2 | 代码库选择题、代码库填空题（关于 dsh-d399 自身） |
 
 完整列表见 `src/client/games/mini/catalog.ts`，每个游戏条目形如 `{ id, name, icon, Component: bind(Engine, props) }`，id 在注册表中用作 React key 与去重身份。
+
+### 菜单折叠
+
+`GROUP_RULES`（catalog.ts 末尾）把同族变体映射到折叠组：菜单中每个组显示为一行「图标 + 组名 + 变体数」，默认收起，点击展开/收起，顶部有「全部展开/全部收起」开关。规则按 id 前缀/后缀匹配、首条命中生效（`colorseq-` 须在 `color-` 前）。单成员组自动降级为普通卡片。第三方插件可在 `register` 时带 `group: { id, name, icon }` 参与折叠。
 
 ## 架构
 
@@ -54,7 +60,7 @@ src/
     │   ├── wordle/{logic.ts, words.ts, Wordle.tsx, Wordle.module.css}
     │   ├── match3/{logic.ts, Match3.tsx, Match3.module.css}
     │   ├── webframe/{WebFrame.tsx, BookmarkPanel.tsx, bookmarks.ts, *.module.css}
-    │   └── mini/                # 190 款参数化小游戏
+    │   └── mini/                # 192 款参数化小游戏
     │       ├── shared.ts        # 纯函数助手 + 词表/题库/谜语
     │       ├── mini.module.css  # 跨引擎共享样式（wrap/header/btn/cell/grid/banner/...）
     │       ├── engines-simple.tsx   # 约 24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel
@@ -65,7 +71,7 @@ src/
     │       │                       # /2048/nqueens/pathfind
     │       ├── engines-arcade.tsx   # 约 10 引擎: snake/breakout/pong/flappy/dodge/dino
     │       │                       # /asteroids/maze/colorseq/catch
-    │       ├── catalog.ts       # MINI_CATALOG: 190 条 {id,name,icon,Component} 静态数组
+    │       ├── catalog.ts       # MINI_CATALOG: 192 条 {id,name,icon,Component} + GROUP_RULES 折叠规则
     │       └── index.ts         # registerMiniGames(registry): O(N) 注册 catalog 全部条目
     └── ...
 tests/                           # vitest 单元测试（wordle / match3 / 注册表 / mini catalog）

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createGameRegistry } from '../src/client/registry.ts'
 import { registerBuiltinGames } from '../src/client/games/index.ts'
-import { MINI_CATALOG } from '../src/client/games/mini/catalog.ts'
+import { MINI_CATALOG, GROUP_RULES, applyGroupRule } from '../src/client/games/mini/catalog.ts'
+import { registerMiniGames } from '../src/client/games/mini/index.ts'
 
 describe('mini-game catalog', () => {
   it('contains at least 100 games', () => {
@@ -26,6 +27,49 @@ describe('mini-game catalog', () => {
     for (const g of MINI_CATALOG) {
       expect(g.id).toMatch(/^[a-z0-9-]+$/)
     }
+  })
+
+  it('includes the codebase quiz games', () => {
+    const ids = MINI_CATALOG.map(g => g.id)
+    expect(ids).toContain('codebase-trivia')
+    expect(ids).toContain('codebase-fillblank')
+  })
+})
+
+describe('group rules', () => {
+  it('every catalog entry resolves to a fold group', () => {
+    for (const g of MINI_CATALOG) {
+      expect(applyGroupRule(g.id), `id ${g.id}`).not.toBeNull()
+    }
+  })
+
+  it('group ids are unique', () => {
+    const ids = GROUP_RULES.map(r => r.group.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('multi-variant families collapse into one group', () => {
+    const byGroup = new Map<string, number>()
+    for (const g of MINI_CATALOG) {
+      const group = applyGroupRule(g.id)!
+      byGroup.set(group.id, (byGroup.get(group.id) ?? 0) + 1)
+    }
+    const counts = [...byGroup.values()]
+    expect(counts.length).toBeLessThan(MINI_CATALOG.length / 2)
+    expect(counts.some(c => c >= 3)).toBe(true)
+  })
+
+  it('fold groups keep an even distribution of member counts', () => {
+    const byGroup = new Map<string, number>()
+    for (const g of MINI_CATALOG) {
+      const group = applyGroupRule(g.id)!
+      byGroup.set(group.id, (byGroup.get(group.id) ?? 0) + 1)
+    }
+    const counts = [...byGroup.values()]
+    const min = Math.min(...counts)
+    const max = Math.max(...counts)
+    expect(min).toBeGreaterThan(0)
+    expect(max).toBeLessThanOrEqual(14)
   })
 })
 
@@ -56,5 +100,24 @@ describe('registerBuiltinGames with mini catalog', () => {
     const ids = MINI_CATALOG.map(g => g.id)
     expect(ids).not.toContain('wordle')
     expect(ids).not.toContain('match3')
+  })
+
+  it('mini registrations carry fold group metadata', () => {
+    const r = createGameRegistry()
+    const dispose = registerMiniGames(r)
+    try {
+      const grouped = r.list().filter(g => g.group !== undefined)
+      // All catalog games resolve a group (riddles/blackjack/highlow are
+      // standalone per rules but still matched by rule in this catalog).
+      expect(grouped.length).toBe(MINI_CATALOG.length)
+      // Fold-group ids are unique across the whole registry.
+      const groupIds = new Set(grouped.map(g => g.group!.id))
+      expect(groupIds.size).toBe(new Set(GROUP_RULES.map(r => r.group.id)).size)
+      // Codebase quiz pair shares one group.
+      const codebase = grouped.filter(g => g.group!.id === 'grp-codebase')
+      expect(codebase.length).toBe(2)
+    } finally {
+      dispose()
+    }
   })
 })

@@ -18,9 +18,12 @@ import type { GameProps } from '../types.ts'
 import css from './mini.module.css'
 import {
   PALETTE,
+  QUIZ_CODEBASE,
+  RIDDLES_CLASSIC,
   TYPING_PANGRAMS,
   TYPING_PHRASES_LONG,
   TYPING_PHRASES_SHORT,
+  TRIVIA_CODEBASE,
   TRIVIA_GEOGRAPHY,
   TRIVIA_HISTORY,
   TRIVIA_LITERATURE,
@@ -32,7 +35,6 @@ import {
   WORDS_FOOD,
   WORDS_MOVIES,
   WORDS_TECH,
-  RIDDLES_CLASSIC,
   pick,
   randInt,
   range,
@@ -587,7 +589,7 @@ export function MathQuiz({ op, maxOperand, questions, onClose }: GameProps & Mat
 }
 
 // ─── Trivia ────────────────────────────────────────────────
-export type TriviaCategory = 'history' | 'science' | 'geography' | 'sports' | 'movies' | 'literature'
+export type TriviaCategory = 'history' | 'science' | 'geography' | 'sports' | 'movies' | 'literature' | 'codebase'
 export interface TriviaProps { category: TriviaCategory; questions: number }
 /** Multiple-choice trivia. */
 export function Trivia({ category, questions, onClose }: GameProps & TriviaProps) {
@@ -597,7 +599,8 @@ export function Trivia({ category, questions, onClose }: GameProps & TriviaProps
       : category === 'geography' ? TRIVIA_GEOGRAPHY
       : category === 'sports' ? TRIVIA_SPORTS
       : category === 'movies' ? TRIVIA_MOVIES
-      : TRIVIA_LITERATURE
+      : category === 'literature' ? TRIVIA_LITERATURE
+      : TRIVIA_CODEBASE
     return shuffle(src).slice(0, Math.min(questions, src.length))
   }, [category, questions])
   const [idx, setIdx] = useState(0)
@@ -607,7 +610,8 @@ export function Trivia({ category, questions, onClose }: GameProps & TriviaProps
   const q = pool[idx]
   const catLabel = category === 'history' ? '历史' : category === 'science' ? '科学'
     : category === 'geography' ? '地理' : category === 'sports' ? '体育'
-    : category === 'movies' ? '电影' : '文学'
+    : category === 'movies' ? '电影' : category === 'literature' ? '文学'
+    : '代码库'
   const choose = (i: number): void => {
     if (chosen !== null || q === undefined) return
     setChosen(i)
@@ -872,10 +876,10 @@ export function Stroop({ rounds, mode, onClose }: GameProps & StroopProps) {
   )
 }
 
-// ─── Riddle ────────────────────────────────────────────────
-export interface RiddleProps { riddles: readonly { q: string; a: string }[] }
-/** Solve text riddles. */
-export function Riddle({ riddles, onClose }: GameProps & RiddleProps) {
+// ─── Riddle / Fill-blank ───────────────────────────────────
+export interface RiddleProps { riddles: readonly { q: string; a: string }[]; title?: string }
+/** Solve text riddles (or any question-answer fill-in-the-blank quiz). */
+export function Riddle({ riddles, title = '脑筋急转弯', onClose }: GameProps & RiddleProps) {
   const [pool, setPool] = useState<readonly { q: string; a: string }[]>(() => shuffle(riddles))
   const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
@@ -884,7 +888,8 @@ export function Riddle({ riddles, onClose }: GameProps & RiddleProps) {
   const r = pool[idx]
   const submit = (): void => {
     if (r === undefined) return
-    if (input.trim() === r.a) { setScore(s => s + 1); setRevealed(true) }
+    const normalized = (s: string): string => s.trim().toLowerCase()
+    if (normalized(input) === normalized(r.a)) { setScore(s => s + 1); setRevealed(true) }
     else setInput('')
   }
   const next = (): void => { setIdx(idx + 1); setInput(''); setRevealed(false) }
@@ -892,7 +897,7 @@ export function Riddle({ riddles, onClose }: GameProps & RiddleProps) {
   if (r === undefined) {
     return (
       <div className={css.wrap}>
-        <Header title="脑筋急转弯" onClose={onClose} />
+        <Header title={title} onClose={onClose} />
         <Banner kind="info" text={`答对 ${score} 题`} />
         <button type="button" className={css.btn} onClick={reset}>再来</button>
       </div>
@@ -900,7 +905,7 @@ export function Riddle({ riddles, onClose }: GameProps & RiddleProps) {
   }
   return (
     <div className={css.wrap}>
-      <Header title="脑筋急转弯" onClose={onClose} />
+      <Header title={title} onClose={onClose} />
       <div className={css.stats}><span>第 <b>{idx + 1}</b></span><span>对 <b>{score}</b></span></div>
       <div className={css.big}>{r.q}</div>
       {revealed ? (
@@ -1401,4 +1406,5 @@ export function CatClicker({ emoji, name, onClose }: GameProps & ClickerIdleProp
 // Re-exports for catalog convenience.
 export {
   WORDS_ANIMALS, WORDS_COUNTRIES, WORDS_FOOD, WORDS_MOVIES, WORDS_TECH, RIDDLES_CLASSIC,
+  QUIZ_CODEBASE,
 }

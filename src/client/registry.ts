@@ -11,6 +11,16 @@ import type { GameProps } from './games/types.ts'
 
 export type { GameProps }
 
+/** A foldable group of game variants shown as one menu entry. */
+export interface GameGroup {
+  /** Stable unique id (used as React key and collapse state identity). */
+  id: string
+  /** Display name shown in the group header. */
+  name: string
+  /** Optional emoji/icon glyph rendered before the group name. */
+  icon?: string
+}
+
 /** One registrable game entry. */
 export interface Game {
   /** Stable unique id (used as React key and dedup identity). */
@@ -21,6 +31,11 @@ export interface Game {
   icon?: string
   /** The game component; mounted when the user picks this game. */
   Component: ComponentType<GameProps>
+  /**
+   * Optional group. Games sharing a group id collapse into one foldable
+   * menu entry (header + expandable variant list); absent = standalone.
+   */
+  group?: GameGroup
 }
 
 /** The registry service face exposed as `ctx.d399Games`. */

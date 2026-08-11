@@ -158,6 +158,85 @@
   flex: 1;
 }
 
+/* ── Foldable game groups ──────────────────────────────── */
+.foldAll {
+  align-self: flex-end;
+  background: transparent;
+  border: 1px solid #2a2d36;
+  color: #888;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.foldAll:hover { color: #4a9eff; border-color: #4a9eff; }
+
+.foldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.foldHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #161922;
+  border: 1px solid #2a2d36;
+  border-radius: 10px;
+  color: #e8e8e8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+}
+.foldHeader:hover { background: #232631; border-color: #4a9eff; }
+.foldHeaderCollapsed { background: #13151c; }
+
+.foldCaret {
+  width: 12px;
+  color: #666;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.foldCount {
+  background: #2a2d36;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.foldBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 1px solid #2a2d36;
+  margin-left: 12px;
+}
+
+.gameCardNested {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #1a1d24;
+  border: 1px solid #2a2d36;
+  border-radius: 8px;
+  color: #c8c8c8;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+}
+.gameCardNested:hover { background: #232631; border-color: #4a9eff; }
+
 /* ── Game modal ─────────────────────────────────────── */
 .gameModal {
   position: absolute;

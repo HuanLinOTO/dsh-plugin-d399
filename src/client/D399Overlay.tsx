@@ -16,11 +16,11 @@
  *
  * @module @dsh-external/dsh-d399/client/D399Overlay
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 import { useSyncExternalStore } from 'react'
-import { getRegistrySnapshot, subscribeRegistry, type D399GamesService, type Game } from './registry.ts'
+import { getRegistrySnapshot, subscribeRegistry, type D399GamesService, type Game, type GameGroup } from './registry.ts'
 import { useSessionRunning } from './useSessionRunning.ts'
 import type { BookmarkStore } from './games/webframe/bookmarks.ts'
 import { BookmarkPanel } from './games/webframe/BookmarkPanel.tsx'
@@ -45,6 +45,37 @@ function useGames(registry: D399GamesService): readonly Game[] {
   )
 }
 
+/** One foldable group plus its member games (insertion order kept). */
+interface GameGroupEntry {
+  group: GameGroup
+  games: Game[]
+}
+
+/** Bucket games into foldable groups (group present + >1 member) and standalone games. */
+function bucketGames(games: readonly Game[]): { groups: GameGroupEntry[]; standalone: Game[] } {
+  const map = new Map<string, GameGroupEntry>()
+  const standalone: Game[] = []
+  for (const g of games) {
+    if (g.group === undefined) {
+      standalone.push(g)
+      continue
+    }
+    let entry = map.get(g.group.id)
+    if (entry === undefined) {
+      entry = { group: g.group, games: [] }
+      map.set(g.group.id, entry)
+    }
+    entry.games.push(g)
+  }
+  const groups: GameGroupEntry[] = []
+  for (const entry of map.values()) {
+    // A group with a single member is rendered as a standalone card instead.
+    if (entry.games.length > 1) groups.push(entry)
+    else standalone.push(entry.games[0]!)
+  }
+  return { groups, standalone }
+}
+
 /**
  * @param ctx - client root context.
  * @param registry - the d399Games service (games list source).
@@ -64,6 +95,24 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
   const [dismissedThisCycle, setDismissedThisCycle] = useState(false)
   /** The currently-selected game id (when mode === 'playing'). */
   const [activeGameId, setActiveGameId] = useState<string | null>(null)
+
+  // Bucket games into foldable groups + standalone entries.
+  const { groups, standalone } = useMemo(() => bucketGames(games), [games])
+  /** Collapsed group ids (all groups start collapsed). */
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(groups.map(g => g.group.id)))
+  const allCollapsed = groups.length > 0 && groups.every(g => collapsed.has(g.group.id))
+
+  const toggleGroup = (id: string): void => {
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const toggleAll = (): void => {
+    setCollapsed(allCollapsed ? new Set() : new Set(groups.map(g => g.group.id)))
+  }
 
   // Arm the teaser on the running false→true edge; disarm on true→false
   // unless the user is in the menu or playing a game (those stay open).
@@ -129,12 +178,43 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
           </div>
           <div className={css.gameList}>
             {games.length === 0 && <span className={css.empty}>暂无可用游戏</span>}
-            {games.map(g => (
+            {groups.length > 1 && (
+              <button type="button" className={css.foldAll} onClick={toggleAll}>
+                {allCollapsed ? '全部展开' : '全部收起'}
+              </button>
+            )}
+            {standalone.map(g => (
               <button key={g.id} type="button" className={css.gameCard} onClick={() => startGame(g.id)}>
                 {g.icon !== undefined && <span className={css.gameIcon}>{g.icon}</span>}
                 <span className={css.gameName}>{g.name}</span>
               </button>
             ))}
+            {groups.map(({ group, games: memberGames }) => {
+              const isCollapsed = collapsed.has(group.id)
+              return (
+                <div key={group.id} className={css.foldGroup}>
+                  <button
+                    type="button"
+                    className={`${css.foldHeader} ${isCollapsed ? css.foldHeaderCollapsed : ''}`}
+                    onClick={() => toggleGroup(group.id)}
+                  >
+                    <span className={css.foldCaret}>{isCollapsed ? '▸' : '▾'}</span>
+                    {group.icon !== undefined && <span className={css.gameIcon}>{group.icon}</span>}
+                    <span className={css.gameName}>{group.name}</span>
+                    <span className={css.foldCount}>{memberGames.length}</span>
+                  </button>
+                  {!isCollapsed && (
+                    <div className={css.foldBody}>
+                      {memberGames.map(g => (
+                        <button key={g.id} type="button" className={css.gameCardNested} onClick={() => startGame(g.id)}>
+                          <span className={css.gameName}>{g.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
           <BookmarkPanel
             store={bookmarkStore}
