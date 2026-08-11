@@ -1,0 +1,188 @@
+/* Shared CSS module for all mini-game engines. Each engine composes a small
+   set of utility classes rather than defining its own stylesheet — keeps the
+   bundle lean across 100+ games. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #0f1117;
+  color: #e8e8e8;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  user-select: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #aaa;
+  flex-wrap: wrap;
+}
+.stats b { color: #4a9eff; }
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.closeBtn:hover { color: #fff; background: #ffffff14; }
+
+.btn {
+  background: #4a9eff;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.btn:hover { background: #3a8eef; }
+.btn:active { transform: scale(0.96); }
+.btn.secondary { background: #2a2d36; }
+.btn.secondary:hover { background: #3a3d46; }
+.btn.danger { background: #e74c3c; }
+.btn.danger:hover { background: #c0392b; }
+.btn.success { background: #2ecc71; }
+.btn.success:hover { background: #27ae60; }
+.btn.warn { background: #f39c12; }
+.btn.warn:hover { background: #d68910; }
+
+.center { text-align: center; }
+.hint { font-size: 11px; color: #777; text-align: center; }
+.big { font-size: 24px; font-weight: 800; text-align: center; }
+.huge { font-size: 40px; font-weight: 800; text-align: center; line-height: 1.1; }
+.tag { display: inline-block; padding: 2px 8px; background: #2a2d36; border-radius: 10px; font-size: 11px; color: #aaa; }
+
+.row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.col { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+.input {
+  padding: 6px 10px;
+  background: #1a1d24;
+  border: 1px solid #2a2d36;
+  border-radius: 6px;
+  color: #e8e8e8;
+  font-size: 13px;
+  font-family: inherit;
+  min-width: 80px;
+  pointer-events: auto;
+}
+.input:focus { outline: none; border-color: #4a9eff; }
+.input::placeholder { color: #555; }
+
+.grid {
+  display: grid;
+  gap: 4px;
+  width: min(320px, 80vw);
+  margin: 0 auto;
+  background: #1a1d24;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.cell {
+  background: #2a2d36;
+  border: 1px solid #1a1d24;
+  border-radius: 4px;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  color: #e8e8e8;
+  padding: 0;
+  pointer-events: auto;
+  transition: background 0.1s ease, transform 0.05s ease;
+}
+.cell:hover { background: #3a3d46; }
+.cell:active { transform: scale(0.92); }
+.cell.on { background: #4a9eff; color: #fff; }
+.cell.off { background: #1a1d24; }
+.cell.x { color: #e74c3c; }
+.cell.o { color: #2ecc71; }
+.cell.win { background: #2ecc71; color: #fff; }
+.cell.flag { background: #f39c12; color: #fff; }
+.cell.mine { background: #e74c3c; color: #fff; }
+.cell.empty { background: #1a1d24; cursor: default; }
+.cell.empty:hover { background: #1a1d24; }
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.result {
+  text-align: center;
+  padding: 8px 12px;
+  background: #1a1d24;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.banner {
+  text-align: center;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.banner.win { background: #1a3a1a; color: #2ecc71; }
+.banner.lose { background: #3a1a1a; color: #e74c3c; }
+.banner.info { background: #1a2433; color: #4a9eff; }
+
+.canvasWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.canvas {
+  width: min(320px, 80vw);
+  aspect-ratio: 1;
+  background: #1a1d24;
+  border: 1px solid #2a2d36;
+  border-radius: 6px;
+  display: block;
+  pointer-events: auto;
+}
+
+.kbdRow { display: flex; gap: 4px; justify-content: center; }
+.key {
+  min-width: 28px;
+  height: 36px;
+  padding: 0 6px;
+  background: #2a2d36;
+  color: #e8e8e8;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.key:hover { background: #3a3d46; }

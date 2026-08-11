@@ -1,3 +1,4 @@
 node_modules/
 *.tsbuildinfo
 .vitest-cache/
+lib/types/

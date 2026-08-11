@@ -23,20 +23,36 @@
 | `src/client/useSessionRunning.ts` | `useSyncExternalStore` 订阅 current session 的 `running` |
 | `src/client/D399Overlay.tsx` | 主组件: teaser / menu / game modal（portal 到 document.body） |
 | `src/client/games/types.ts` | `GameProps` 共享类型 |
-| `src/client/games/index.ts` | `registerBuiltinGames`: wordle + match3 |
+| `src/client/games/index.ts` | `registerBuiltinGames`: wordle + match3 + mini catalog |
 | `src/client/games/wordle/logic.ts` | Wordle 纯逻辑（evaluateGuess / computeStatus / validateGuess） |
 | `src/client/games/wordle/words.ts` | 5 字母词表（答案词 + 接受猜测词） |
 | `src/client/games/wordle/Wordle.tsx` | Wordle 组件 |
 | `src/client/games/match3/logic.ts` | 消消乐纯逻辑（findMatches / trySwap / resolveCascades） |
 | `src/client/games/match3/Match3.tsx` | 消消乐组件 |
+| `src/client/games/webframe/{WebFrame,BookmarkPanel,bookmarks}.ts(x)` | 自定义网页书签（localStorage + 动态注册为 game） |
+| `src/client/games/mini/shared.ts` | 纯函数助手 + 词表/题库/谜语（无 React/DOM，可单测） |
+| `src/client/games/mini/mini.module.css` | 跨引擎共享样式（wrap/header/btn/cell/grid/banner/...） |
+| `src/client/games/mini/engines-simple.tsx` | ~24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel/number/math/trivia/hangman/scramble/typing/stroop/riddle/coin/dice/spinner/color/slots/blackjack/highlow/war/cat-clicker + `bind(Engine, props)` 包装器 |
+| `src/client/games/mini/engines-strategy.tsx` | ~18 引擎: ttt/memory/simon/lights/slide/peg/mastermind/24game/water/hanoi/connect4/knight/mines/sudoku/nonogram/2048/nqueens/pathfind |
+| `src/client/games/mini/engines-arcade.tsx` | ~10 引擎: snake/breakout/pong/flappy/dodge/dino/asteroids/maze/colorseq/catch |
+| `src/client/games/mini/catalog.ts` | `MINI_CATALOG`: 190 条 `{id,name,icon,Component: bind(Engine, props)}` 静态数组 |
+| `src/client/games/mini/index.ts` | `registerMiniGames(registry)`: O(N) 注册 catalog 全部条目 |
+| `tests/mini.spec.ts` | catalog 条目数 ≥100、id 唯一、注册/销毁完整性 |
 
 ## Commands
 
 ```sh
-pnpm run typecheck    # tsc --noEmit（通过 ../dsh 解析 DSH 源码）
-pnpm test             # vitest run（wordle / match3 / 注册表单元测试）
+pnpm run typecheck    # tsc --noEmit（自身源码 0 错误；../dsh vendor 预存在错误忽略）
+pnpm test             # vitest run（wordle / match3 / 注册表 / mini catalog 单元测试）
 pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run bundle:client  # 只跑 tsdown，绕开 tsc 阶段（用于跳过 vendor 类型错误重建产物）
 ```
+
+## Mini-game 引擎参数化模式
+
+每个 mini 引擎是标准 React 组件，接收 `GameProps & EngineProps`。`bind(Engine, props)` 返回仅接收 `GameProps` 的包装组件，把 `EngineProps` 闭包进去，作为 `Game.Component` 塞进注册表。同一引擎绑定不同参数即生成不同游戏条目（如 `Snake` × `{size, speedMs}` → 5 款贪吃蛇）。
+
+新增 mini 游戏不需要写新引擎——只要在 `catalog.ts` 加一行 `{ id, name, icon, Component: bind(SomeEngine, newProps) }`。新增引擎品类才需要往 `engines-*.tsx` 加组件 + 在 `shared.ts` 加纯逻辑。
 
 ## 生成状态检测
 
