@@ -15,7 +15,7 @@
 
 ## 游戏目录
 
-190 款小游戏由 ~30 个参数化引擎 + 一份静态 catalog 组合而成，按品类分组：
+190 款小游戏由约 30 个参数化引擎 + 一份静态 catalog 组合而成，按品类分组：
 
 | 品类 | 引擎 | 数量 | 示例 |
 |------|------|------|------|
@@ -28,8 +28,8 @@
 | 博弈/概率 | Coin / Dice / Spinner / ColorPick / Slots | 13 | 硬币 3/5/7 连、骰子 2-5 颗、轮盘 4-12 格、辨色、水果/数字/表情机 |
 | 卡牌 | Blackjack / HighLow / War | 4 | 21 点、大小猜牌、战争 5/10 轮 |
 | 放置 | CatClicker（6 种宠物） | 6 | 摸猫/狗/熊猫/狐狸/青蛙/熊计数 |
-| 策略 | TicTacToe / Memory / Connect4 | 22 | 井字棋 3×3~6×6 + AI 变体、记忆翻牌（动物/食物/符号/水果 × 6/8/12 对）、四连棋 5×5~7×6 + AI |
-| 解谜 | LightsOut / SlidePuzzle / Peg / Mastermind / TwentyFour / Water / Hanoi / Sudoku / Nonogram / 2048 / NQueens / Pathfind | 49 | 熄灯 3×3~5×5、华容道 3×3~5×5、独立钻石 5/7、大师码 3-5 位、算 24 点 3/5/10 题、倒水（4 种配置）、汉诺塔 3-6 盘、数独 4×4/6×6、数织 5/7/8、2048 目标 128-2048、N 皇后 4-8、寻路 4×4~7×7 |
+| 策略 | TicTacToe / Memory / Connect4 | 22 | 井字棋 3×3—6×6 + AI 变体、记忆翻牌（动物/食物/符号/水果 × 6/8/12 对）、四连棋 5×5—7×6 + AI |
+| 解谜 | LightsOut / SlidePuzzle / Peg / Mastermind / TwentyFour / Water / Hanoi / Sudoku / Nonogram / 2048 / NQueens / Pathfind | 49 | 熄灯 3×3—5×5、华容道 3×3—5×5、独立钻石 5/7、大师码 3-5 位、算 24 点 3/5/10 题、倒水（4 种配置）、汉诺塔 3-6 盘、数独 4×4/6×6、数织 5/7/8、2048 目标 128-2048、N 皇后 4-8、寻路 4×4—7×7 |
 | 街机 | Snake / Breakout / Pong / Flappy / Dodge / Dino / Asteroids / Maze / Catch | 34 | 贪吃蛇 10-20、打砖块易/中/难、弹球慢/快、飞翔易/中/难、闪避 5/7/9、恐龙慢/中/快、陨石 3/5/8 颗、迷宫 5-12、接物品 5/7/9 |
 
 完整列表见 `src/client/games/mini/catalog.ts`，每个游戏条目形如 `{ id, name, icon, Component: bind(Engine, props) }`，id 在注册表中用作 React key 与去重身份。
@@ -57,13 +57,13 @@ src/
     │   └── mini/                # 190 款参数化小游戏
     │       ├── shared.ts        # 纯函数助手 + 词表/题库/谜语
     │       ├── mini.module.css  # 跨引擎共享样式（wrap/header/btn/cell/grid/banner/...）
-    │       ├── engines-simple.tsx   # ~24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel
+    │       ├── engines-simple.tsx   # 约 24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel
     │       │                       # /number/math/trivia/hangman/scramble/typing/stroop/riddle
     │       │                       # /coin/dice/spinner/color/slots/blackjack/highlow/war/cat-clicker
-    │       ├── engines-strategy.tsx # ~18 引擎: ttt/memory/simon/lights/slide/peg/mastermind
+    │       ├── engines-strategy.tsx # 约 18 引擎: ttt/memory/simon/lights/slide/peg/mastermind
     │       │                       # /24game/water/hanoi/connect4/knight/mines/sudoku/nonogram
     │       │                       # /2048/nqueens/pathfind
-    │       ├── engines-arcade.tsx   # ~10 引擎: snake/breakout/pong/flappy/dodge/dino
+    │       ├── engines-arcade.tsx   # 约 10 引擎: snake/breakout/pong/flappy/dodge/dino
     │       │                       # /asteroids/maze/colorseq/catch
     │       ├── catalog.ts       # MINI_CATALOG: 190 条 {id,name,icon,Component} 静态数组
     │       └── index.ts         # registerMiniGames(registry): O(N) 注册 catalog 全部条目
@@ -116,7 +116,7 @@ pnpm run bundle:client  # 只跑 tsdown，跳过 tsc（用于绕开 ../dsh vendo
 
 ### 基于 DSH checkout 类型检查
 
-`tsconfig.json` 继承 `../dsh/tsconfig.base.client.json`，复用其 `paths` 映射到同级 DSH checkout 的 `packages/*/*/src`。需在 `../dsh` 是 DSH checkout 根目录的同级布局下运行 typecheck。**注意**：`tsc` 会顺着 `paths` 把 `../dsh/vendor/cordis|cosmokit|schemastery` 也拉进来类型检查，这些 vendored 包有 ~60 个预存在错误（与本项目无关）。本项目自身源码 0 错误；用 `pnpm run bundle:client` 直接跑 tsdown 可绕过 tsc 阶段生成产物。
+`tsconfig.json` 继承 `../dsh/tsconfig.base.client.json`，复用其 `paths` 映射到同级 DSH checkout 的 `packages/*/*/src`。需在 `../dsh` 是 DSH checkout 根目录的同级布局下运行 typecheck。**注意**：`tsc` 会顺着 `paths` 把 `../dsh/vendor/cordis|cosmokit|schemastery` 也拉进来类型检查，这些 vendored 包有约 60 个预存在错误（与本项目无关）。本项目自身源码 0 错误；用 `pnpm run bundle:client` 直接跑 tsdown 可绕过 tsc 阶段生成产物。
 
 ### 预构建 lib/
 

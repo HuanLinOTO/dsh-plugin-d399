@@ -32,9 +32,9 @@
 | `src/client/games/webframe/{WebFrame,BookmarkPanel,bookmarks}.ts(x)` | 自定义网页书签（localStorage + 动态注册为 game） |
 | `src/client/games/mini/shared.ts` | 纯函数助手 + 词表/题库/谜语（无 React/DOM，可单测） |
 | `src/client/games/mini/mini.module.css` | 跨引擎共享样式（wrap/header/btn/cell/grid/banner/...） |
-| `src/client/games/mini/engines-simple.tsx` | ~24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel/number/math/trivia/hangman/scramble/typing/stroop/riddle/coin/dice/spinner/color/slots/blackjack/highlow/war/cat-clicker + `bind(Engine, props)` 包装器 |
-| `src/client/games/mini/engines-strategy.tsx` | ~18 引擎: ttt/memory/simon/lights/slide/peg/mastermind/24game/water/hanoi/connect4/knight/mines/sudoku/nonogram/2048/nqueens/pathfind |
-| `src/client/games/mini/engines-arcade.tsx` | ~10 引擎: snake/breakout/pong/flappy/dodge/dino/asteroids/maze/colorseq/catch |
+| `src/client/games/mini/engines-simple.tsx` | 约 24 引擎: clicker/reaction/aim/whack/bubble/etch/pixel/number/math/trivia/hangman/scramble/typing/stroop/riddle/coin/dice/spinner/color/slots/blackjack/highlow/war/cat-clicker + `bind(Engine, props)` 包装器 |
+| `src/client/games/mini/engines-strategy.tsx` | 约 18 引擎: ttt/memory/simon/lights/slide/peg/mastermind/24game/water/hanoi/connect4/knight/mines/sudoku/nonogram/2048/nqueens/pathfind |
+| `src/client/games/mini/engines-arcade.tsx` | 约 10 引擎: snake/breakout/pong/flappy/dodge/dino/asteroids/maze/colorseq/catch |
 | `src/client/games/mini/catalog.ts` | `MINI_CATALOG`: 190 条 `{id,name,icon,Component: bind(Engine, props)}` 静态数组 |
 | `src/client/games/mini/index.ts` | `registerMiniGames(registry)`: O(N) 注册 catalog 全部条目 |
 | `tests/mini.spec.ts` | catalog 条目数 ≥100、id 唯一、注册/销毁完整性 |
