@@ -5,7 +5,7 @@
  * one (name + url). Bookmarks persist to localStorage via BookmarkStore
  * and immediately appear as game entries in the menu.
  *
- * @module @dsh-external/dsh-d399/client/games/webframe/BookmarkPanel
+ * @module @huanlin/dsh-plugin-d399/client/games/webframe/BookmarkPanel
  */
 import { useEffect, useState } from 'react'
 import type { BookmarkStore, Bookmark } from './bookmarks.ts'

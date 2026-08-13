@@ -4,7 +4,7 @@
  * cleared cells are filled by gravity + new random tiles at the top.
  * Cascade chains continue until no more matches.
  *
- * @module @dsh-external/dsh-d399/client/games/match3/logic
+ * @module @huanlin/dsh-plugin-d399/client/games/match3/logic
  */
 
 /** Number of distinct tile colors. */

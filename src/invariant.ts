@@ -1,14 +1,14 @@
 /**
- * Package-owned invariant companion for `@dsh-external/dsh-d399`.
+ * Package-owned invariant companion for `@huanlin/dsh-plugin-d399`.
  *
- * @module @dsh-external/dsh-d399/invariant
+ * @module @huanlin/dsh-plugin-d399/invariant
  */
 
 /* jscpd:ignore-start */
-import type { Context } from 'cordis'
+import type { Context } from '@deepseek-ai/cordis'
 import type { InvariantInstaller } from '@deepseek-ai/dsh-invariants'
 
-const PACKAGE_NAME = '@dsh-external/dsh-d399'
+const PACKAGE_NAME = '@huanlin/dsh-plugin-d399'
 
 /** Cordis companion plugin name. */
 export const name = 'dsh-d399-invariant'

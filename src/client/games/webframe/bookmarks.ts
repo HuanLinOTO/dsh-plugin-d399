@@ -5,7 +5,7 @@
  * Each bookmark becomes a game with id `webframe:<key>`, so the user can
  * add/remove/rename bookmarks at runtime and the menu updates live.
  *
- * @module @dsh-external/dsh-d399/client/games/webframe/bookmarks
+ * @module @huanlin/dsh-plugin-d399/client/games/webframe/bookmarks
  */
 import { createElement } from 'react'
 import type { D399GamesService, Game } from '../../registry.ts'

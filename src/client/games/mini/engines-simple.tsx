@@ -3,7 +3,7 @@
  * parameterized via extra props; `bind(Engine, props)` produces a
  * `ComponentType<GameProps>` the registry accepts.
  *
- * @module @dsh-external/dsh-d399/client/games/mini/engines-simple
+ * @module @huanlin/dsh-plugin-d399/client/games/mini/engines-simple
  */
 import {
   type ComponentType,

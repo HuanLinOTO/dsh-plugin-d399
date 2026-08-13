@@ -2,7 +2,7 @@
  * Arcade/action mini-game engines — snake, breakout, flappy, asteroids,
  * dodge, runner, etc. Canvas + interval-based.
  *
- * @module @dsh-external/dsh-d399/client/games/mini/engines-arcade
+ * @module @huanlin/dsh-plugin-d399/client/games/mini/engines-arcade
  */
 import {
   useEffect,

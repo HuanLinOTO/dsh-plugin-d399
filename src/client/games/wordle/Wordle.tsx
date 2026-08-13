@@ -3,7 +3,7 @@
  * each guess gets per-letter feedback (correct/present/absent). Keyboard
  * input + on-screen keyboard both supported.
  *
- * @module @dsh-external/dsh-d399/client/games/wordle/Wordle
+ * @module @huanlin/dsh-plugin-d399/client/games/wordle/Wordle
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GameProps } from '../types.ts'

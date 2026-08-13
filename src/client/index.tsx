@@ -12,7 +12,7 @@
  *     session's `running` flag, pops a teaser while the model is generating,
  *     and opens a game menu when the user clicks the teaser button.
  *
- * @module @dsh-external/dsh-d399/client
+ * @module @huanlin/dsh-plugin-d399/client
  */
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 import { createElement } from 'react'
@@ -26,7 +26,7 @@ export type { D399GamesService } from './registry.ts'
 export type { GameProps } from './games/types.ts'
 
 /** Declaration merge: expose `ctx.d399Games` to consumers. */
-declare module 'cordis' {
+declare module '@deepseek-ai/cordis' {
   interface Context {
     /** The d399 game registry service (provided by this plugin). */
     d399Games?: D399GamesService

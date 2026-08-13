@@ -2,7 +2,7 @@
  * Shared game-component types (kept separate from the registry so game
  * modules do not pull the registry's runtime into their type graph).
  *
- * @module @dsh-external/dsh-d399/client/games/types
+ * @module @huanlin/dsh-plugin-d399/client/games/types
  */
 
 /** Props every game component receives from the D399 overlay. */

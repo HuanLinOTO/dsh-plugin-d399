@@ -1,7 +1,7 @@
 /**
  * Wordle game logic — pure functions, no React, for unit testing.
  *
- * @module @dsh-external/dsh-d399/client/games/wordle/logic
+ * @module @huanlin/dsh-plugin-d399/client/games/wordle/logic
  */
 
 /** Letter verdict for one guess letter. */

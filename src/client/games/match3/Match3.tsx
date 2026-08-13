@@ -3,7 +3,7 @@
  * tile then click an adjacent tile to swap; 3+ in a row/column clears them
  * and tiles fall down. Cascades chain automatically. Score = total cleared.
  *
- * @module @dsh-external/dsh-d399/client/games/match3/Match3
+ * @module @huanlin/dsh-plugin-d399/client/games/match3/Match3
  */
 import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import type { GameProps } from '../types.ts'

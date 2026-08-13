@@ -2,7 +2,7 @@
  * Built-in games: wordle + match-3. Each module exports its component;
  * this barrel registers them with the d399Games service.
  *
- * @module @dsh-external/dsh-d399/client/games
+ * @module @huanlin/dsh-plugin-d399/client/games
  */
 import type { D399GamesService } from '../registry.ts'
 import { Wordle } from './wordle/Wordle.tsx'

@@ -14,7 +14,7 @@
  * until the user manually closes it. The next generation cycle re-arms
  * the teaser.
  *
- * @module @dsh-external/dsh-d399/client/D399Overlay
+ * @module @huanlin/dsh-plugin-d399/client/D399Overlay
  */
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'

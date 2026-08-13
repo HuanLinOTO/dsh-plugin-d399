@@ -9,10 +9,10 @@
  * games: wordle + match-3. Third-party plugins can register more games
  * through the `d399Games` client service (`ctx.d399Games.register(...)`).
  *
- * @module @dsh-external/dsh-d399
+ * @module @huanlin/dsh-plugin-d399
  */
 
-import type { Context } from 'cordis'
+import type { Context } from '@deepseek-ai/cordis'
 
 export const name = 'dsh-d399'
 export const inject: string[] = []

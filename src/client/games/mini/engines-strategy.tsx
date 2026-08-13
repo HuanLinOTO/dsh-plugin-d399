@@ -2,7 +2,7 @@
  * Strategy/puzzle mini-game engines — sliding tiles, peg solitaire, lights
  * out, water-pouring, 24-game, knight's tour, mastermind, simon, etc.
  *
- * @module @dsh-external/dsh-d399/client/games/mini/engines-strategy
+ * @module @huanlin/dsh-plugin-d399/client/games/mini/engines-strategy
  */
 import {
   useCallback,

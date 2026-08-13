@@ -5,7 +5,7 @@
  * time (from the bookmark store); the component just renders a sandboxed
  * iframe that fills the game body.
  *
- * @module @dsh-external/dsh-d399/client/games/webframe/WebFrame
+ * @module @huanlin/dsh-plugin-d399/client/games/webframe/WebFrame
  */
 import type { GameProps } from '../types.ts'
 import css from './WebFrame.module.css'

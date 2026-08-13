@@ -4,7 +4,7 @@
  * register themselves in `apply`; third-party plugins register more through
  * `ctx.d399Games.register(...)` with `inject: ['d399Games']`.
  *
- * @module @dsh-external/dsh-d399/client/registry
+ * @module @huanlin/dsh-plugin-d399/client/registry
  */
 import type { ComponentType } from 'react'
 import type { GameProps } from './games/types.ts'

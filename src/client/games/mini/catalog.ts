@@ -18,7 +18,7 @@
  *  12. NQueens / Pathfind             (121-125)
  *  13. Arcade: Snake/Breakout/etc     (126-145)
  *
- * @module @dsh-external/dsh-d399/client/games/mini/catalog
+ * @module @huanlin/dsh-plugin-d399/client/games/mini/catalog
  */
 import type { Game } from '../../registry.ts'
 import {

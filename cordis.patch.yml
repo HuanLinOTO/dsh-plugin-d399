@@ -3,7 +3,7 @@
 # (wordle / match-3 / custom webpages, extensible via the d399Games client service).
 - insert:
     - id: dsh-d399
-      name: '@dsh-external/dsh-d399'
+      name: '@huanlin/dsh-plugin-d399'
       config:
         message: '❤深❤夜❤寂❤寞❤，❤来❤玩❤ D399❤'
         buttonText: '来♂'

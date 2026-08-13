@@ -131,7 +131,7 @@ pnpm run bundle:client  # 只跑 tsdown，跳过 tsc（用于绕开 ../dsh vendo
 ## 安装
 
 ```sh
-dsh plugin --profile web add github:dsh-external/dsh-d399
+dsh plugin --profile web add github:huanlinoto/dsh-plugin-d399
 ```
 
 预构建策略（无 `prepare`）：开箱即用。
@@ -143,7 +143,7 @@ dsh plugin --profile web add github:dsh-external/dsh-d399
 ```yaml
 - insert:
     - id: dsh-d399
-      name: '@dsh-external/dsh-d399'
+      name: '@huanlin/dsh-plugin-d399'
       config:
         message: '❤深❤夜❤寂❤寞❤，❤来❤玩❤ D399❤'  # teaser 文案
         buttonText: '来♂'                            # teaser 按钮文字

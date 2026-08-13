@@ -8,7 +8,7 @@
  * a slot registration, so it does not receive the framework's session-scoped
  * hooks and subscribes to the list store itself.
  *
- * @module @dsh-external/dsh-d399/client/useSessionRunning
+ * @module @huanlin/dsh-plugin-d399/client/useSessionRunning
  */
 import { useRef, useSyncExternalStore } from 'react'
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'

@@ -3,7 +3,7 @@
  * service, attaching fold-group metadata from GROUP_RULES so same-family
  * variants collapse into one menu entry.
  *
- * @module @dsh-external/dsh-d399/client/games/mini
+ * @module @huanlin/dsh-plugin-d399/client/games/mini
  */
 import type { D399GamesService, Game } from '../../registry.ts'
 import { MINI_CATALOG, applyGroupRule } from './catalog.ts'

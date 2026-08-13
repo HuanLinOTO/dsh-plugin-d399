@@ -2,7 +2,7 @@
  * Pure helpers and shared static data for the mini-game engines. No React,
  * no DOM — safe to unit-test and to import from any engine file.
  *
- * @module @dsh-external/dsh-d399/client/games/mini/shared
+ * @module @huanlin/dsh-plugin-d399/client/games/mini/shared
  */
 
 /** Inclusive random integer in [min, max]. */
@@ -213,7 +213,7 @@ export const TRIVIA_CODEBASE: ReadonlyArray<{ q: string; options: readonly strin
   { q: '游戏菜单展示的数据来自哪里？', options: ['注册表快照', '硬编码列表', 'localStorage', '服务端接口'], answer: 0 },
   { q: 'teaser 在什么时机弹出？', options: ['running false→true', 'running true→false', '页面加载时', '点击按钮时'], answer: 0 },
   { q: 'mini catalog 共有多少款游戏？', options: ['190', '100', '150', '250'], answer: 0 },
-  { q: '本插件的 npm 包名是？', options: ['@dsh-external/dsh-d399', '@deepseek/d399', 'dsh-d399', '@d399/blue-whale'], answer: 0 },
+  { q: '本插件的 npm 包名是？', options: ['@huanlin/dsh-plugin-d399', '@deepseek/d399', 'dsh-d399', '@d399/blue-whale'], answer: 0 },
   { q: 'Wordle 中 present 表示什么？', options: ['字母对但位置错', '字母完全错误', '位置对字母对', '未使用该字母'], answer: 0 },
   { q: '自定义网页书签存在哪里？', options: ['localStorage', 'indexedDB', 'cookies', 'sessionStorage'], answer: 0 },
   { q: '插件的 host half（Node 侧）是什么？', options: ['空 apply', '定时任务', '数据库服务', 'SSR 渲染'], answer: 0 },
@@ -233,7 +233,7 @@ export const QUIZ_CODEBASE: ReadonlyArray<{ q: string; a: string }> = [
   { q: '组件样式文件的扩展名格式？（module + 样式语言）', a: 'module.css' },
   { q: '游戏菜单里同类型变体折叠所依据的字段名？', a: 'group' },
   { q: '自定义网页书签的存储 API 名？', a: 'localstorage' },
-  { q: '插件的 npm 组织前缀？', a: 'dsh-external' },
+  { q: '插件的 npm 组织前缀？', a: 'huanlin' },
   { q: 'mini catalog 中的游戏总数？', a: '190' },
   { q: '本插件包的短名（dsh- 开头）？', a: 'dsh-d399' },
   { q: 'Wordle 答案词表的导出常量名？', a: 'answer_words' },

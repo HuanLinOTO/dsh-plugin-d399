@@ -3,7 +3,7 @@
  * Split into answers (common everyday words) and accepted guesses (answers
  * + extra valid words). Kept compact for bundle size; expandable later.
  *
- * @module @dsh-external/dsh-d399/client/games/wordle/words
+ * @module @huanlin/dsh-plugin-d399/client/games/wordle/words
  */
 
 /** Words eligible as the hidden answer (curated, common, recognizable). */
