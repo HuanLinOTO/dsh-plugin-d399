@@ -2,6 +2,8 @@
 
 # dsh-d399 · 贪玩蓝鲸
 
+[![npm version](https://img.shields.io/npm/v/@huanlin/dsh-plugin-d399)](https://www.npmjs.com/package/@huanlin/dsh-plugin-d399)
+
 > ❤深❤夜❤寂❤寞❤，❤来❤玩❤ D399❤
 
 当模型正在生成响应时，右下角弹出一个蓝鲸游戏弹窗。点击「来♂」展开游戏菜单，内置 Wordle + 消消乐 + **192 款参数化小游戏**（覆盖反应/解谜/策略/街机/问答/卡牌等品类，同族变体折叠成组），并支持自定义网页书签。等待不再寂寞。
@@ -133,7 +135,8 @@ pnpm run bundle:client  # 只跑 tsdown，跳过 tsc（用于绕开 ../dsh vendo
 ## 安装
 
 ```sh
-dsh plugin --profile web add github:huanlinoto/dsh-plugin-d399
+# 从 npm 安装（推荐）：
+dsh plugin --profile web add @huanlin/dsh-plugin-d399
 ```
 
 预构建策略（无 `prepare`）：开箱即用。
