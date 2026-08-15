@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createGameRegistry } from '../src/client/registry.ts'
 import { registerBuiltinGames } from '../src/client/games/index.ts'
-import { MINI_CATALOG, GROUP_RULES, applyGroupRule } from '../src/client/games/mini/catalog.ts'
+import { MINI_CATALOG, GROUP_RULES, WATER_PUZZLES, applyGroupRule } from '../src/client/games/mini/catalog.ts'
 import { registerMiniGames } from '../src/client/games/mini/index.ts'
+import { canSolveWater } from '../src/client/games/mini/shared.ts'
 
 describe('mini-game catalog', () => {
   it('contains at least 100 games', () => {
@@ -33,6 +34,63 @@ describe('mini-game catalog', () => {
     const ids = MINI_CATALOG.map(g => g.id)
     expect(ids).toContain('codebase-trivia')
     expect(ids).toContain('codebase-fillblank')
+  })
+})
+
+describe('water pouring', () => {
+  /** BFS over states, mirroring the engine's fill / empty / pour actions. */
+  const bfsSolvable = (caps: readonly number[], target: number): boolean => {
+    const n = caps.length
+    const key = (s: number[]): string => s.join(',')
+    const seen = new Set<string>([key(caps.map(() => 0))])
+    const queue: number[][] = [caps.map(() => 0)]
+    while (queue.length > 0) {
+      const s = queue.shift()!
+      if (s.some(v => v === target)) return true
+      const push = (next: number[]): void => {
+        const k = key(next)
+        if (seen.has(k)) return
+        seen.add(k); queue.push(next)
+      }
+      for (let i = 0; i < n; i++) {
+        if (s[i]! < caps[i]!) { const t = [...s]; t[i] = caps[i]!; push(t) }
+        if (s[i]! > 0) { const t = [...s]; t[i] = 0; push(t) }
+        for (let j = 0; j < n; j++) {
+          if (i === j || s[i]! === 0) continue
+          const space = caps[j]! - s[j]!
+          if (space <= 0) continue
+          const amount = Math.min(s[i]!, space)
+          const t = [...s]
+          t[i] = s[i]! - amount
+          t[j] = s[j]! + amount
+          push(t)
+        }
+      }
+    }
+    return false
+  }
+
+  it('every puzzle passes the gcd feasibility check', () => {
+    for (const p of WATER_PUZZLES) {
+      expect(canSolveWater(p.caps, p.target), p.id).toBe(true)
+    }
+  })
+
+  it('every puzzle is actually solvable (BFS over fill/empty/pour)', () => {
+    for (const p of WATER_PUZZLES) {
+      expect(bfsSolvable(p.caps, p.target), p.id).toBe(true)
+    }
+  })
+
+  it('every water catalog entry maps to a defined puzzle', () => {
+    const defined = WATER_PUZZLES.map(p => p.id).sort()
+    const catalogued = MINI_CATALOG.filter(g => g.id.startsWith('water-')).map(g => g.id).sort()
+    expect(catalogued).toEqual(defined)
+  })
+
+  it('an unwinnable configuration is rejected', () => {
+    expect(canSolveWater([3, 3], 1)).toBe(false)
+    expect(canSolveWater([5, 5, 5], 4)).toBe(false)
   })
 })
 

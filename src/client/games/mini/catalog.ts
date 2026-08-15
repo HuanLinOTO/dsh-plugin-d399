@@ -49,6 +49,18 @@ const EMOJI_SYMBOLS = ['⭐', '🌙', '☀️', '⚡', '🔥', '💧', '❄️',
 const EMOJI_FRUITS = ['🍓', '🍇', '🍊', '🍋', '🍉', '🍒', '🥝', '🍑', '🥭', '🍍', '🥥', '🍈'] as const
 
 /**
+ * Water-jug puzzle definitions. Each jug has its own capacity; the target must
+ * be measurable (a positive multiple of gcd(caps), no larger than the biggest
+ * jug) — guaranteed for every entry here, see tests/mini.spec.ts.
+ */
+export const WATER_PUZZLES: ReadonlyArray<{ id: string; name: string; caps: readonly number[]; target: number }> = [
+  { id: 'water-2-3-1', name: '倒水 3·2 目标1L', caps: [3, 2], target: 1 },
+  { id: 'water-3-5-4', name: '倒水 5·3·2 目标4L', caps: [5, 3, 2], target: 4 },
+  { id: 'water-3-8-4', name: '倒水 8·5·3 目标4L', caps: [8, 5, 3], target: 4 },
+  { id: 'water-4-6-3', name: '倒水 6·5·2·1 目标3L', caps: [6, 5, 2, 1], target: 3 },
+]
+
+/**
  * The catalog: a frozen array of Game entries. Each entry's Component is a
  * bound engine (GameProps-only) ready for the registry.
  */
@@ -188,10 +200,7 @@ export const MINI_CATALOG: readonly Game[] = Object.freeze([
   { id: '24game-3', name: '算24点 3 题', icon: '🔢', Component: bind(TwentyFour, { rounds: 3 }) },
   { id: '24game-5', name: '算24点 5 题', icon: '🔢', Component: bind(TwentyFour, { rounds: 5 }) },
   { id: '24game-10', name: '算24点 10 题', icon: '🔢', Component: bind(TwentyFour, { rounds: 10 }) },
-  { id: 'water-2-3-1', name: '倒水 2瓶3L目标1', icon: '🚰', Component: bind(Water, { bottles: 2, capacity: 3, target: 1 }) },
-  { id: 'water-3-5-4', name: '倒水 3瓶5L目标4', icon: '🚰', Component: bind(Water, { bottles: 3, capacity: 5, target: 4 }) },
-  { id: 'water-3-8-4', name: '倒水 3瓶8L目标4', icon: '🚰', Component: bind(Water, { bottles: 3, capacity: 8, target: 4 }) },
-  { id: 'water-4-6-3', name: '倒水 4瓶6L目标3', icon: '🚰', Component: bind(Water, { bottles: 4, capacity: 6, target: 3 }) },
+  ...WATER_PUZZLES.map(p => ({ id: p.id, name: p.name, icon: '🚰', Component: bind(Water, { caps: [...p.caps], target: p.target }) })),
   { id: 'hanoi-3', name: '汉诺塔 3盘', icon: '🗼', Component: bind(Hanoi, { disks: 3 }) },
   { id: 'hanoi-4', name: '汉诺塔 4盘', icon: '🗼', Component: bind(Hanoi, { disks: 4 }) },
   { id: 'hanoi-5', name: '汉诺塔 5盘', icon: '🗼', Component: bind(Hanoi, { disks: 5 }) },

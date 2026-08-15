@@ -67,6 +67,32 @@ export function solve24(nums: readonly number[], target: number = 24): boolean {
   return false
 }
 
+/** Greatest common divisor of two integers (non-negative result). */
+export function gcd(a: number, b: number): number {
+  a = Math.abs(a); b = Math.abs(b)
+  while (b !== 0) {
+    const t = a % b
+    a = b
+    b = t
+  }
+  return a
+}
+
+/**
+ * Whether the classic water-jug puzzle — jug capacities `caps`, unlimited
+ * source/sink, actions fill / empty / pour — can measure `target` exactly.
+ *
+ * Necessary and sufficient: `target` must be a positive integer ≤ the largest
+ * jug and a multiple of gcd(caps).
+ */
+export function canSolveWater(caps: readonly number[], target: number): boolean {
+  if (!Number.isInteger(target) || target <= 0 || caps.length === 0) return false
+  if (target > Math.max(...caps)) return false
+  let g = 0
+  for (const c of caps) g = gcd(g, c)
+  return target % g === 0
+}
+
 /** Animal words for hangman / scramble. */
 export const WORDS_ANIMALS: readonly string[] = [
   'CAT', 'DOG', 'ELEPHANT', 'TIGER', 'PANDA', 'GIRAFFE', 'PENGUIN', 'KANGAROO',

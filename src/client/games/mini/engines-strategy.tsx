@@ -14,6 +14,7 @@ import type { GameProps } from '../types.ts'
 import css from './mini.module.css'
 import {
   PALETTE,
+  canSolveWater,
   pick,
   randInt,
   range,
@@ -663,67 +664,92 @@ export function TwentyFour({ rounds, onClose }: GameProps & TwentyFourProps) {
 }
 
 // ─── Water Pouring ─────────────────────────────────────────
-export interface WaterProps { bottles: number; capacity: number; target: number }
-/** Water pouring puzzle. */
-export function Water({ bottles, capacity, target, onClose }: GameProps & WaterProps) {
-  const make = (): number[] => {
-    const b = new Array(bottles).fill(0)
-    b[0] = capacity
-    return b
-  }
+export interface WaterProps { caps: number[]; target: number }
+/**
+ * Classic water-jug puzzle: measure exactly `target` L using jugs whose
+ * capacities are given by `caps`. Jugs start empty; actions are fill (faucet),
+ * empty (drain) and pour between two jugs. Solvable iff target is a positive
+ * multiple of gcd(caps) and not larger than the biggest jug.
+ */
+export function Water({ caps, target, onClose }: GameProps & WaterProps) {
+  const make = (): number[] => caps.map(() => 0)
   const [state, setState] = useState<number[]>(make)
   const [sel, setSel] = useState<number | null>(null)
   const [moves, setMoves] = useState(0)
   const won = state.some(v => v === target)
+  const feasible = canSolveWater(caps, target)
 
+  const apply = (next: number[]): void => { setState(next); setMoves(m => m + 1) }
   const pour = (from: number, to: number): void => {
     if (from === to) return
-    const space = capacity - (state[to] ?? 0)
-    const amount = Math.min(state[from] ?? 0, space)
-    if (amount === 0) return
+    const src = state[from] ?? 0
+    if (src === 0) return
+    const space = (caps[to] ?? 0) - (state[to] ?? 0)
+    if (space <= 0) return
+    const amount = Math.min(src, space)
     const next = [...state]
-    next[from] = (next[from] ?? 0) - amount
+    next[from] = src - amount
     next[to] = (next[to] ?? 0) + amount
-    setState(next); setMoves(m => m + 1)
+    apply(next)
+  }
+  const fill = (i: number): void => {
+    if ((state[i] ?? 0) === (caps[i] ?? 0)) return
+    const next = [...state]; next[i] = caps[i]!
+    apply(next)
+  }
+  const empty = (i: number): void => {
+    if ((state[i] ?? 0) === 0) return
+    const next = [...state]; next[i] = 0
+    apply(next)
   }
   const click = (i: number): void => {
-    if (won) return
+    if (won || !feasible) return
     if (sel === null) { setSel(i); return }
     if (sel === i) { setSel(null); return }
     pour(sel, i); setSel(null)
   }
+  const tool = (fn: (i: number) => void): void => { if (sel !== null) fn(sel) }
   const reset = (): void => { setState(make()); setSel(null); setMoves(0) }
 
   return (
     <div className={css.wrap}>
-      <Header title={`倒水 目标${target}`} onClose={onClose} />
+      <Header title={`倒水 目标${target}L`} onClose={onClose} />
       <div className={css.stats}><span>步数: <b>{moves}</b></span></div>
-      <div className={css.row} style={{ gap: '8px' }}>
-        {state.map((v, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => click(i)}
-            style={{
-              width: '40px', height: `${(v / capacity) * 120 + 20}px`,
-              background: sel === i ? '#4a9eff' : '#3498db',
-              border: '2px solid #2a2d36', borderRadius: '6px',
-              alignSelf: 'flex-end', cursor: 'pointer', color: '#fff', fontSize: '12px',
-            }}
-          >
-            {v}
-          </button>
-        ))}
+      <div className={css.row} style={{ gap: '8px', alignItems: 'flex-end' }}>
+        {caps.map((cap, i) => {
+          const v = state[i] ?? 0
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => click(i)}
+              disabled={!feasible}
+              style={{
+                width: '44px', height: `${(v / cap) * 120 + 26}px`,
+                background: sel === i ? '#4a9eff' : '#3498db',
+                border: '2px solid #2a2d36', borderRadius: '6px',
+                display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
+                cursor: 'pointer', color: '#fff', fontSize: '12px', lineHeight: '1.1',
+              }}
+            >
+              <span>{v}L</span>
+              <span style={{ opacity: 0.7, fontSize: '10px' }}>/{cap}L</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className={css.row}>
+        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(fill)}>灌满</button>
+        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(empty)}>倒空</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
       </div>
       {won ? (
-        <>
-          <Banner kind="win" text={`完成！${moves} 步`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
-        </>
+        <Banner kind="win" text={`完成！${moves} 步`} />
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        sel !== null && <div className={css.hint}>已选 {sel + 1} 号瓶（{caps[sel]}L）</div>
       )}
-      <div className={css.hint}>点一瓶再点另一瓶，从前者倒入后者</div>
+      {!feasible && <Banner kind="info" text="此配置无法量出目标，请选择其他谜题" />}
+      <div className={css.hint}>先选源瓶，再选目标瓶倒入；或对已选瓶「灌满 / 倒空」</div>
     </div>
   )
 }
@@ -1420,7 +1446,11 @@ export function NQueens({ size, onClose }: GameProps & NQueensProps) {
 
 // ─── Sliding Snake Path ────────────────────────────────────
 export interface PathfindProps { size: number; length: number }
-/** Trace a path of given length covering all tiles once. */
+/**
+ * Hamiltonian-path puzzle: draw a single self-avoiding path that visits every
+ * tile exactly once (a "one-stroke" path). Click a tile to extend the path
+ * from the last tile; it can only continue onto an adjacent, unvisited tile.
+ */
 export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
   const [path, setPath] = useState<number[]>([])
   const won = path.length === length
@@ -1432,6 +1462,7 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
     const lr = Math.floor(last! / size); const lc = last! % size
     return Math.abs(r - lr) + Math.abs(c - lc) === 1
   }
+  const stuck = !won && path.length > 0 && range(size * size).every(i => !isAdj(i))
   const click = (i: number): void => {
     if (won) return
     if (!isAdj(i)) return
@@ -1442,7 +1473,7 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`寻路 ${length}格`} onClose={onClose} />
+      <Header title={`一笔画 ${length}格`} onClose={onClose} />
       <div className={css.stats}><span>已走: <b>{path.length}</b>/{length}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
@@ -1466,7 +1497,7 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text="完成！" />
+          <Banner kind="win" text={`完成！${path.length} 格全部连成一条线`} />
           <button type="button" className={css.btn} onClick={reset}>再来</button>
         </>
       ) : (
@@ -1475,6 +1506,8 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
           <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
         </div>
       )}
+      {stuck && <Banner kind="info" text="没有可走的格子了——撤销几步换条路线，或重置重来" />}
+      <div className={css.hint}>从任意格子开始，一格接一格走完全部 {length} 格（必须相邻、不能重复），亮格是可走的下一点</div>
     </div>
   )
 }
