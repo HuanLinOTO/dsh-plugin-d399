@@ -92,16 +92,27 @@ export function apply(ctx: ClientContext, config?: unknown): void {
   // set as the zh/en copy, so picking an override language (and DSH being
   // on `en`) renders every translation from dictionaries.ts. Optional —
   // no-op when better-locale is not installed.
-  const betterLocale = ctx.get('betterLocale')
-  if (betterLocale) {
-    ctx.effect(
-      // Cast: the structural seam between the typed per-language dicts and
-      // the override store's index-signature API (runtime values are plain
-      // objects, carried literally).
-      () => betterLocale.register(NS, dicts as Record<string, Record<string, string>>),
-      'dsh-d399: better-locale override dicts',
-    )
-  }
+  // Activation-order-safe: re-check ctx.get('betterLocale') on every locale
+  // revision bump (better-locale bumps on activation + override switch).
+  ctx.effect(() => {
+    let dispose: (() => void) | undefined
+    const sync = (): void => {
+      dispose?.()
+      dispose = undefined
+      const store = ctx.get('betterLocale') as
+        | { register(ns: string, dicts: Record<string, Record<string, string>>): () => void }
+        | undefined
+      if (store !== undefined) {
+        dispose = store.register(NS, dicts as Record<string, Record<string, string>>)
+      }
+    }
+    sync()
+    const unsubscribe = ctx.locale.subscribe(sync)
+    return () => {
+      unsubscribe()
+      dispose?.()
+    }
+  }, 'dsh-d399: better-locale override dicts')
 
   // Register the built-in game set; disposal rides ctx.effect.
   ctx.effect(() => registerBuiltinGames(registry), 'dsh-d399: built-in games')
