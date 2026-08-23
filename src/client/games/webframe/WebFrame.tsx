@@ -21,8 +21,9 @@ export interface WebFrameProps extends GameProps {
 /**
  * @param url - the page URL to embed.
  * @param onClose - close the game modal (unused by the iframe itself, but required by GameProps).
+ * @param t - locale translate function.
  */
-export function WebFrame({ url, allowOpenExternal = true }: WebFrameProps) {
+export function WebFrame({ url, allowOpenExternal = true, t }: WebFrameProps) {
   return (
     <div className={css.wrap}>
       <iframe
@@ -40,7 +41,7 @@ export function WebFrame({ url, allowOpenExternal = true }: WebFrameProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          ↗ 在新标签页打开
+          ↗ {t('webframe.openExternal')}
         </a>
       )}
     </div>

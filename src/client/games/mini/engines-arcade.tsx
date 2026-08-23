@@ -2,6 +2,8 @@
  * Arcade/action mini-game engines — snake, breakout, flappy, asteroids,
  * dodge, runner, etc. Canvas + interval-based.
  *
+ * All user-visible copy runs through the `t` prop (`ctx.locale.bind(NS)`).
+ *
  * @module @huanlin/dsh-plugin-d399/client/games/mini/engines-arcade
  */
 import {
@@ -10,15 +12,16 @@ import {
   useState,
 } from 'react'
 import type { GameProps } from '../types.ts'
+import type { Translate } from '../../locales.ts'
 import css from './mini.module.css'
 import { PALETTE, clamp, pick, randInt, range } from './shared.ts'
 
-function Header({ title, onClose, children }: { title: string; onClose: () => void; children?: React.ReactNode }) {
+function Header({ title, onClose, t, children }: { title: string; onClose: () => void; t: Translate; children?: React.ReactNode }) {
   return (
     <div className={css.header}>
       <h2 className={css.title}>{title}</h2>
       {children}
-      <button type="button" className={css.closeBtn} onClick={onClose} aria-label="close">✕</button>
+      <button type="button" className={css.closeBtn} onClick={onClose} aria-label={t('common.close')}>✕</button>
     </div>
   )
 }
@@ -30,7 +33,7 @@ function Banner({ kind, text }: { kind: 'win' | 'lose' | 'info'; text: string })
 // ─── Snake ─────────────────────────────────────────────────
 export interface SnakeProps { size: number; speedMs: number }
 /** Classic snake on a grid. */
-export function Snake({ size, speedMs, onClose }: GameProps & SnakeProps) {
+export function Snake({ size, speedMs, onClose, t }: GameProps & SnakeProps) {
   const [body, setBody] = useState<[number, number][]>(() => [[Math.floor(size / 2), Math.floor(size / 2)]])
   const [food, setFood] = useState<[number, number]>(() => [randInt(0, size - 1), randInt(0, size - 1)])
   const [dir, setDir] = useState<[number, number]>([0, 1])
@@ -95,8 +98,8 @@ export function Snake({ size, speedMs, onClose }: GameProps & SnakeProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`贪吃蛇 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span></div>
+      <Header title={t('snake.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)', aspectRatio: '1' }}>
         {range(size * size).map(i => {
           const r = Math.floor(i / size); const c = i % size
@@ -115,12 +118,12 @@ export function Snake({ size, speedMs, onClose }: GameProps & SnakeProps) {
           )
         })}
       </div>
-      {over && <Banner kind="lose" text={`游戏结束！分数 ${score}`} />}
+      {over && <Banner kind="lose" text={t('snake.over', { score })} />}
       <div className={css.row}>
-        {!running && !over && <button type="button" className={css.btn} onClick={start}>开始</button>}
-        {running && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRunning(false)}>暂停</button>}
-        {!running && over && <button type="button" className={css.btn} onClick={start}>再来</button>}
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        {!running && !over && <button type="button" className={css.btn} onClick={start}>{t('common.start')}</button>}
+        {running && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRunning(false)}>{t('common.pause')}</button>}
+        {!running && over && <button type="button" className={css.btn} onClick={start}>{t('common.replay')}</button>}
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       </div>
       {!over && (
         <div className={css.col}>
@@ -139,7 +142,7 @@ export function Snake({ size, speedMs, onClose }: GameProps & SnakeProps) {
 // ─── Breakout ──────────────────────────────────────────────
 export interface BreakoutProps { rows: number; cols: number; lives: number }
 /** Breakout on canvas. */
-export function Breakout({ rows, cols, lives, onClose }: GameProps & BreakoutProps) {
+export function Breakout({ rows, cols, lives, onClose, t }: GameProps & BreakoutProps) {
   const W = 320; const H = 360
   const brickW = (W - 20) / cols; const brickH = 14
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -147,6 +150,7 @@ export function Breakout({ rows, cols, lives, onClose }: GameProps & BreakoutPro
   const [life, setLife] = useState(lives)
   const [state, setState] = useState<'idle' | 'playing' | 'over' | 'won'>('idle')
   const stateRef = useRef(state); stateRef.current = state
+  const lifeRef = useRef(life); lifeRef.current = life
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -233,8 +237,6 @@ export function Breakout({ rows, cols, lives, onClose }: GameProps & BreakoutPro
     }
   }, [rows, cols])
 
-  const lifeRef = useRef(life); lifeRef.current = life
-
   const start = (): void => {
     if (state === 'over' || state === 'won') { setScore(0); setLife(lives) }
     setState('playing')
@@ -243,19 +245,19 @@ export function Breakout({ rows, cols, lives, onClose }: GameProps & BreakoutPro
 
   return (
     <div className={css.wrap}>
-      <Header title="打砖块" onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span><span>命: <b>{life}</b></span></div>
+      <Header title={t('breakout.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span><span>{t('breakout.livesLabel')}: <b>{life}</b></span></div>
       <div className={css.canvasWrap}>
         <canvas ref={canvasRef} className={css.canvas} width={W} height={H} style={{ width: 'min(320px, 80vw)', aspectRatio: `${W}/${H}` }} />
       </div>
-      {state === 'over' && <Banner kind="lose" text={`游戏结束！${score} 分`} />}
-      {state === 'won' && <Banner kind="win" text={`通关！${score} 分`} />}
+      {state === 'over' && <Banner kind="lose" text={t('breakout.over', { score })} />}
+      {state === 'won' && <Banner kind="win" text={t('breakout.won', { score })} />}
       <div className={css.row}>
-        {state !== 'playing' && <button type="button" className={css.btn} onClick={start}>{state === 'idle' ? '开始' : '再来'}</button>}
-        {state === 'playing' && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setState('idle')}>暂停</button>}
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        {state !== 'playing' && <button type="button" className={css.btn} onClick={start}>{state === 'idle' ? t('common.start') : t('common.replay')}</button>}
+        {state === 'playing' && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setState('idle')}>{t('common.pause')}</button>}
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       </div>
-      <div className={css.hint}>鼠标控制挡板 · 也可用 ← →</div>
+      <div className={css.hint}>{t('breakout.hint')}</div>
     </div>
   )
 }
@@ -263,7 +265,7 @@ export function Breakout({ rows, cols, lives, onClose }: GameProps & BreakoutPro
 // ─── Pong (solo) ───────────────────────────────────────────
 export interface PongProps { speedMs: number }
 /** Solo Pong vs wall: keep ball alive. */
-export function Pong({ speedMs, onClose }: GameProps & PongProps) {
+export function Pong({ speedMs, onClose, t }: GameProps & PongProps) {
   const W = 320; const H = 240
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [score, setScore] = useState(0)
@@ -323,16 +325,16 @@ export function Pong({ speedMs, onClose }: GameProps & PongProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title="弹球接龙" onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span><span>最高: <b>{best}</b></span></div>
+      <Header title={t('pong.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span><span>{t('arcade.best')}: <b>{best}</b></span></div>
       <div className={css.canvasWrap}>
         <canvas ref={canvasRef} className={css.canvas} width={W} height={H} style={{ width: 'min(320px, 80vw)', aspectRatio: `${W}/${H}` }} />
       </div>
-      {state === 'over' && <Banner kind="lose" text={`接了 ${score} 下`} />}
+      {state === 'over' && <Banner kind="lose" text={t('pong.done', { score })} />}
       <div className={css.row}>
-        {state !== 'playing' && <button type="button" className={css.btn} onClick={start}>{state === 'idle' ? '开始' : '再来'}</button>}
-        {state === 'playing' && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setState('idle')}>暂停</button>}
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        {state !== 'playing' && <button type="button" className={css.btn} onClick={start}>{state === 'idle' ? t('common.start') : t('common.replay')}</button>}
+        {state === 'playing' && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setState('idle')}>{t('common.pause')}</button>}
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       </div>
     </div>
   )
@@ -341,7 +343,7 @@ export function Pong({ speedMs, onClose }: GameProps & PongProps) {
 // ─── Flappy ────────────────────────────────────────────────
 export interface FlappyProps { gap: number; speed: number }
 /** Flappy-style tap to fly. */
-export function Flappy({ gap, speed, onClose }: GameProps & FlappyProps) {
+export function Flappy({ gap, speed, onClose, t }: GameProps & FlappyProps) {
   const W = 320; const H = 360
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [score, setScore] = useState(0)
@@ -409,13 +411,13 @@ export function Flappy({ gap, speed, onClose }: GameProps & FlappyProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title="飞翔小鸟" onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span><span>最高: <b>{best}</b></span></div>
+      <Header title={t('flappy.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span><span>{t('arcade.best')}: <b>{best}</b></span></div>
       <div className={css.canvasWrap}>
         <canvas ref={canvasRef} className={css.canvas} width={W} height={H} style={{ width: 'min(320px, 80vw)', aspectRatio: `${W}/${H}` }} />
       </div>
-      {state === 'over' && <Banner kind="lose" text={`挂了！${score} 分`} />}
-      <div className={css.hint}>点击画布或空格起飞</div>
+      {state === 'over' && <Banner kind="lose" text={t('arcade.crashed', { score })} />}
+      <div className={css.hint}>{t('flappy.hint')}</div>
     </div>
   )
 }
@@ -423,7 +425,7 @@ export function Flappy({ gap, speed, onClose }: GameProps & FlappyProps) {
 // ─── Dodge ─────────────────────────────────────────────────
 export interface DodgeProps { size: number; obstacles: number; speedMs: number }
 /** Dodge falling obstacles on a grid. */
-export function Dodge({ size, obstacles, speedMs, onClose }: GameProps & DodgeProps) {
+export function Dodge({ size, obstacles, speedMs, onClose, t }: GameProps & DodgeProps) {
   const [player, setPlayer] = useState<number>(Math.floor(size / 2))
   const [obstacleRows, setObstacleRows] = useState<number[][]>([])
   const [score, setScore] = useState(0)
@@ -472,8 +474,8 @@ export function Dodge({ size, obstacles, speedMs, onClose }: GameProps & DodgePr
 
   return (
     <div className={css.wrap}>
-      <Header title={`闪避 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span></div>
+      <Header title={t('dodge.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
           const r = Math.floor(i / size); const c = i % size
@@ -488,11 +490,11 @@ export function Dodge({ size, obstacles, speedMs, onClose }: GameProps & DodgePr
           )
         })}
       </div>
-      {over && <Banner kind="lose" text={`分数 ${score}`} />}
+      {over && <Banner kind="lose" text={t('dodge.over', { score })} />}
       <div className={css.row}>
-        {!running && <button type="button" className={css.btn} onClick={start}>{over ? '再来' : '开始'}</button>}
-        {running && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRunning(false)}>暂停</button>}
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        {!running && <button type="button" className={css.btn} onClick={start}>{over ? t('common.replay') : t('common.start')}</button>}
+        {running && <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRunning(false)}>{t('common.pause')}</button>}
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       </div>
       <div className={css.row}>
         <button type="button" className={css.btn} onClick={() => move(-1)}>←</button>
@@ -505,7 +507,7 @@ export function Dodge({ size, obstacles, speedMs, onClose }: GameProps & DodgePr
 // ─── Dino Run ──────────────────────────────────────────────
 export interface DinoProps { speed: number }
 /** Side-scrolling dino-style jump. */
-export function Dino({ speed, onClose }: GameProps & DinoProps) {
+export function Dino({ speed, onClose, t }: GameProps & DinoProps) {
   const W = 320; const H = 180
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [score, setScore] = useState(0)
@@ -568,13 +570,13 @@ export function Dino({ speed, onClose }: GameProps & DinoProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title="恐龙跑酷" onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span><span>最高: <b>{best}</b></span></div>
+      <Header title={t('dino.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span><span>{t('arcade.best')}: <b>{best}</b></span></div>
       <div className={css.canvasWrap}>
         <canvas ref={canvasRef} className={css.canvas} width={W} height={H} style={{ width: 'min(320px, 80vw)', aspectRatio: `${W}/${H}` }} />
       </div>
-      {state === 'over' && <Banner kind="lose" text={`挂了！${score} 分`} />}
-      <div className={css.hint}>点击或空格跳跃</div>
+      {state === 'over' && <Banner kind="lose" text={t('arcade.crashed', { score })} />}
+      <div className={css.hint}>{t('dino.hint')}</div>
     </div>
   )
 }
@@ -582,7 +584,7 @@ export function Dino({ speed, onClose }: GameProps & DinoProps) {
 // ─── Asteroids (simplified) ────────────────────────────────
 export interface AsteroidsProps { count: number }
 /** Survival: avoid N asteroids for as long as possible. */
-export function Asteroids({ count, onClose }: GameProps & AsteroidsProps) {
+export function Asteroids({ count, onClose, t }: GameProps & AsteroidsProps) {
   const W = 320; const H = 320
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [time, setTime] = useState(0)
@@ -662,13 +664,13 @@ export function Asteroids({ count, onClose }: GameProps & AsteroidsProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title="陨石躲避" onClose={onClose} />
-      <div className={css.stats}><span>时间: <b>{time}</b>s</span><span>最佳: <b>{best}</b>s</span></div>
+      <Header title={t('asteroids.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('asteroids.timeLabel')}: <b>{time}</b>s</span><span>{t('common.best')}: <b>{best}</b>s</span></div>
       <div className={css.canvasWrap}>
         <canvas ref={canvasRef} className={css.canvas} width={W} height={H} style={{ width: 'min(280px, 75vw)', aspectRatio: '1' }} />
       </div>
-      {state === 'over' && <Banner kind="lose" text={`存活 ${time} 秒`} />}
-      <div className={css.hint}>↑ 推进 · ← → 转向 · 空格开始</div>
+      {state === 'over' && <Banner kind="lose" text={t('asteroids.survived', { time })} />}
+      <div className={css.hint}>{t('asteroids.hint')}</div>
     </div>
   )
 }
@@ -676,7 +678,7 @@ export function Asteroids({ count, onClose }: GameProps & AsteroidsProps) {
 // ─── Maze Runner ───────────────────────────────────────────
 export interface MazeProps { size: number }
 /** Randomly generated maze; reach the exit. */
-export function Maze({ size, onClose }: GameProps & MazeProps) {
+export function Maze({ size, onClose, t }: GameProps & MazeProps) {
   type Cell = { walls: { n: boolean; s: boolean; e: boolean; w: boolean }; visited: boolean }
   const make = (): Cell[] => {
     const grid: Cell[] = range(size * size).map(() => ({ walls: { n: true, s: true, e: true, w: true }, visited: false }))
@@ -735,8 +737,8 @@ export function Maze({ size, onClose }: GameProps & MazeProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`迷宫 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span></div>
+      <Header title={t('maze.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span></div>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <div style={{ position: 'relative', width: size * cellSize, height: size * cellSize, background: '#1a1d24' }}>
           {grid.map((cell, i) => {
@@ -762,8 +764,8 @@ export function Maze({ size, onClose }: GameProps & MazeProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text={`通关！${moves} 步`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('maze.done', { n: moves })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
         <>
@@ -775,7 +777,7 @@ export function Maze({ size, onClose }: GameProps & MazeProps) {
               <button type="button" className={css.btn} style={{ minWidth: '50px' }} onClick={() => move('e')}>→</button>
             </div>
           </div>
-          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
         </>
       )}
     </div>
@@ -785,7 +787,7 @@ export function Maze({ size, onClose }: GameProps & MazeProps) {
 // ─── Tap Color Sequence (Light Memory) ─────────────────────
 export interface ColorSeqProps { length: number }
 /** Memorize a sequence of colors then tap them back. */
-export function ColorSeq({ length, onClose }: GameProps & ColorSeqProps) {
+export function ColorSeq({ length, onClose, t }: GameProps & ColorSeqProps) {
   const [seq] = useState<number[]>(() => Array.from({ length }, () => randInt(0, 3)))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<'show' | 'input' | 'done'>('show')
@@ -813,11 +815,12 @@ export function ColorSeq({ length, onClose }: GameProps & ColorSeqProps) {
     setIdx(idx + 1)
   }
   const reset = (): void => { setIdx(0); setShowIdx(0); setPhase('show'); setActive(null) }
+  const failed = idx + 1 > seq.length
 
   return (
     <div className={css.wrap}>
-      <Header title={`色序记忆 ${length}`} onClose={onClose} />
-      <div className={css.stats}>{phase === 'show' ? '记住…' : phase === 'input' ? `输入 ${idx + 1}/${seq.length}` : idx + 1 > seq.length ? '失败' : '完成'}</div>
+      <Header title={t('colorseq.title', { length })} onClose={onClose} t={t} />
+      <div className={css.stats}>{phase === 'show' ? t('colorseq.memorize') : phase === 'input' ? t('colorseq.input', { n: idx + 1, total: seq.length }) : failed ? t('colorseq.failed') : t('common.done')}</div>
       <div className={css.row}>
         {COLORS.map((c, i) => (
           <button
@@ -834,8 +837,8 @@ export function ColorSeq({ length, onClose }: GameProps & ColorSeqProps) {
       </div>
       {phase === 'done' && (
         <>
-          <Banner kind={idx + 1 > seq.length ? 'lose' : 'win'} text={idx + 1 > seq.length ? '错了！' : '通过！'} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind={failed ? 'lose' : 'win'} text={failed ? t('colorseq.wrong') : t('colorseq.passed')} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       )}
     </div>
@@ -845,7 +848,7 @@ export function ColorSeq({ length, onClose }: GameProps & ColorSeqProps) {
 // ─── Catch Falling ─────────────────────────────────────────
 export interface CatchProps { size: number; good: string; bad: string; durationSec: number }
 /** Catch falling good items, avoid bad ones. */
-export function Catch({ size, good, bad, durationSec, onClose }: GameProps & CatchProps) {
+export function Catch({ size, good, bad, durationSec, onClose, t }: GameProps & CatchProps) {
   const [basket, setBasket] = useState<number>(Math.floor(size / 2))
   const [items, setItems] = useState<Array<{ r: number; c: number; good: boolean }>>([])
   const [score, setScore] = useState(0)
@@ -896,8 +899,8 @@ export function Catch({ size, good, bad, durationSec, onClose }: GameProps & Cat
 
   return (
     <div className={css.wrap}>
-      <Header title="接物品" onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span><span>时间: <b>{time}</b></span></div>
+      <Header title={t('catch.title')} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span><span>{t('asteroids.timeLabel')}: <b>{time}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
           const r = Math.floor(i / size); const c = i % size
@@ -914,10 +917,10 @@ export function Catch({ size, good, bad, durationSec, onClose }: GameProps & Cat
           )
         })}
       </div>
-      {over && <Banner kind="info" text={`时间到！${score} 分`} />}
+      {over && <Banner kind="info" text={t('catch.timeUp', { score })} />}
       <div className={css.row}>
-        {!running && !over && <button type="button" className={css.btn} onClick={start}>开始</button>}
-        {over && <button type="button" className={css.btn} onClick={start}>再来</button>}
+        {!running && !over && <button type="button" className={css.btn} onClick={start}>{t('common.start')}</button>}
+        {over && <button type="button" className={css.btn} onClick={start}>{t('common.replay')}</button>}
         <button type="button" className={css.btn} onClick={() => setBasket(b => Math.max(0, b - 1))}>←</button>
         <button type="button" className={css.btn} onClick={() => setBasket(b => Math.min(size - 1, b + 1))}>→</button>
       </div>

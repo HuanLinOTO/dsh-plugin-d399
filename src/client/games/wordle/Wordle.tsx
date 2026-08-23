@@ -40,8 +40,9 @@ function keyStates(rows: readonly Row[]): Record<string, 'correct' | 'present' |
 
 /**
  * @param onClose - close the game modal.
+ * @param t - locale translate function.
  */
-export function Wordle({ onClose }: GameProps) {
+export function Wordle({ onClose, t }: GameProps) {
   const { wordLength, maxGuesses } = DEFAULT_CONFIG
   const [answer, setAnswer] = useState<string>(() => pickAnswer([...ANSWER_WORDS]))
   const [rows, setRows] = useState<Row[]>(() => Array.from({ length: maxGuesses }, () => ({ guess: '', results: null })))
@@ -115,7 +116,7 @@ export function Wordle({ onClose }: GameProps) {
     <div className={css.wrap}>
       <div className={css.header}>
         <h2 className={css.title}>Wordle</h2>
-        <button type="button" className={css.closeBtn} onClick={onClose} aria-label="close">✕</button>
+        <button type="button" className={css.closeBtn} onClick={onClose} aria-label={t('common.close')}>✕</button>
       </div>
       <div className={css.grid}>
         {rows.map((row, ri) => (
@@ -136,9 +137,9 @@ export function Wordle({ onClose }: GameProps) {
       {status !== 'playing' && (
         <div className={css.footer}>
           <span className={css.resultText}>
-            {status === 'won' ? '🎉 猜对了！' : `答案: ${answer}`}
+            {status === 'won' ? `🎉 ${t('wordle.won')}` : t('wordle.answer', { answer })}
           </span>
-          <button type="button" className={css.actionBtn} onClick={restart}>再来一局</button>
+          <button type="button" className={css.actionBtn} onClick={restart}>{t('common.replay')}</button>
         </div>
       )}
       <div className={css.keyboard}>

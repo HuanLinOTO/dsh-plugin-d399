@@ -9,14 +9,17 @@
  */
 import { useEffect, useState } from 'react'
 import type { BookmarkStore, Bookmark } from './bookmarks.ts'
+import type { Translate } from '../../locales.ts'
 import css from './BookmarkPanel.module.css'
 
 /**
  * @param store - the live bookmark store.
+ * @param t - locale translate function.
  * @param onOpenBookmark - callback to immediately open a just-added bookmark.
  */
-export function BookmarkPanel({ store, onOpenBookmark }: {
+export function BookmarkPanel({ store, t, onOpenBookmark }: {
   store: BookmarkStore
+  t: Translate
   onOpenBookmark: (key: string) => void
 }) {
   const [name, setName] = useState('')
@@ -55,12 +58,12 @@ export function BookmarkPanel({ store, onOpenBookmark }: {
 
   return (
     <div className={css.wrap}>
-      <div className={css.sectionTitle}>🌐 自定义网页</div>
+      <div className={css.sectionTitle}>🌐 {t('webframe.sectionTitle')}</div>
       <div className={css.form}>
         <input
           className={css.input}
           type="text"
-          placeholder="名称（如：2048）"
+          placeholder={t('webframe.namePlaceholder')}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -68,7 +71,7 @@ export function BookmarkPanel({ store, onOpenBookmark }: {
         <input
           className={css.input}
           type="text"
-          placeholder="网址（如：play2048.co）"
+          placeholder={t('webframe.urlPlaceholder')}
           value={url}
           onChange={e => setUrl(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -79,7 +82,7 @@ export function BookmarkPanel({ store, onOpenBookmark }: {
           onClick={handleAdd}
           disabled={name.trim() === '' || url.trim() === ''}
         >
-          + 添加
+          + {t('webframe.add')}
         </button>
       </div>
       {error !== null && <div className={css.error}>{error}</div>}
@@ -93,7 +96,7 @@ export function BookmarkPanel({ store, onOpenBookmark }: {
                 type="button"
                 className={css.rowDelete}
                 onClick={() => handleRemove(b.key)}
-                aria-label={`delete ${b.name}`}
+                aria-label={t('webframe.deleteAria', { name: b.name })}
               >
                 ✕
               </button>

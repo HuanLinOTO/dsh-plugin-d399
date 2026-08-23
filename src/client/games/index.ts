@@ -13,7 +13,7 @@ import { registerMiniGames } from './mini/index.ts'
 export function registerBuiltinGames(registry: D399GamesService): () => void {
   const disposers: Array<() => void> = [
     registry.register({ id: 'wordle', name: 'Wordle', icon: '📖', Component: Wordle }),
-    registry.register({ id: 'match3', name: '消消乐', icon: '💎', Component: Match3 }),
+    registry.register({ id: 'match3', name: '消消乐', icon: '💎', Component: Match3, titleKey: 'match3.title' }),
     registerMiniGames(registry),
   ]
   return () => { for (const d of disposers) d() }

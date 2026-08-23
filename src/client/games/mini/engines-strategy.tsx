@@ -2,6 +2,8 @@
  * Strategy/puzzle mini-game engines — sliding tiles, peg solitaire, lights
  * out, water-pouring, 24-game, knight's tour, mastermind, simon, etc.
  *
+ * All user-visible copy runs through the `t` prop (`ctx.locale.bind(NS)`).
+ *
  * @module @huanlin/dsh-plugin-d399/client/games/mini/engines-strategy
  */
 import {
@@ -11,6 +13,7 @@ import {
   useState,
 } from 'react'
 import type { GameProps } from '../types.ts'
+import type { Translate } from '../../locales.ts'
 import css from './mini.module.css'
 import {
   PALETTE,
@@ -22,12 +25,12 @@ import {
   solve24,
 } from './shared.ts'
 
-function Header({ title, onClose, children }: { title: string; onClose: () => void; children?: React.ReactNode }) {
+function Header({ title, onClose, t, children }: { title: string; onClose: () => void; t: Translate; children?: React.ReactNode }) {
   return (
     <div className={css.header}>
       <h2 className={css.title}>{title}</h2>
       {children}
-      <button type="button" className={css.closeBtn} onClick={onClose} aria-label="close">✕</button>
+      <button type="button" className={css.closeBtn} onClick={onClose} aria-label={t('common.close')}>✕</button>
     </div>
   )
 }
@@ -39,7 +42,7 @@ function Banner({ kind, text }: { kind: 'win' | 'lose' | 'info'; text: string })
 // ─── Tic-Tac-Toe ───────────────────────────────────────────
 export interface TicTacToeProps { size: number; winLen: number; ai: boolean }
 /** Tic-tac-toe on NxN board; first to winLen in a row wins. */
-export function TicTacToe({ size, winLen, ai, onClose }: GameProps & TicTacToeProps) {
+export function TicTacToe({ size, winLen, ai, onClose, t }: GameProps & TicTacToeProps) {
   type Cell = 'X' | 'O' | null
   const [board, setBoard] = useState<Cell[]>(() => Array(size * size).fill(null))
   const [turn, setTurn] = useState<'X' | 'O'>('X')
@@ -85,8 +88,8 @@ export function TicTacToe({ size, winLen, ai, onClose }: GameProps & TicTacToePr
     if (ai && turn === 'O' && winner === null) {
       const empties = board.map((v, i) => v === null ? i : -1).filter(i => i >= 0)
       if (empties.length > 0) {
-        const t = window.setTimeout(() => place(pick(empties), 'O'), 400)
-        return () => window.clearTimeout(t)
+        const to = window.setTimeout(() => place(pick(empties), 'O'), 400)
+        return () => window.clearTimeout(to)
       }
     }
     return undefined
@@ -103,9 +106,9 @@ export function TicTacToe({ size, winLen, ai, onClose }: GameProps & TicTacToePr
 
   return (
     <div className={css.wrap}>
-      <Header title={`${size}×${size} 井字棋`} onClose={onClose} />
+      <Header title={t('ttt.title', { size })} onClose={onClose} t={t} />
       <div className={css.stats}>
-        <span>{winner === null ? `轮到 ${turn}` : winner === 'draw' ? '平局' : `${winner} 胜`}</span>
+        <span>{winner === null ? t('ttt.turn', { turn }) : winner === 'draw' ? t('common.draw') : t('ttt.winner', { winner })}</span>
       </div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(240px, 70vw)' }}>
         {board.map((v, i) => (
@@ -120,8 +123,8 @@ export function TicTacToe({ size, winLen, ai, onClose }: GameProps & TicTacToePr
           </button>
         ))}
       </div>
-      {winner !== null && <button type="button" className={css.btn} onClick={reset}>再来</button>}
-      <div className={css.hint}>{ai ? '对 AI（随机）' : '双人对战'} · {winLen} 连胜</div>
+      {winner !== null && <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>}
+      <div className={css.hint}>{ai ? t('ttt.hintAi') : t('ttt.hintPvp')} · {t('ttt.winLen', { n: winLen })}</div>
     </div>
   )
 }
@@ -129,7 +132,7 @@ export function TicTacToe({ size, winLen, ai, onClose }: GameProps & TicTacToePr
 // ─── Memory / Concentration ────────────────────────────────
 export interface MemoryProps { pairs: number; emojiSet: readonly string[] }
 /** Memory match: find N pairs. */
-export function Memory({ pairs, emojiSet, onClose }: GameProps & MemoryProps) {
+export function Memory({ pairs, emojiSet, onClose, t }: GameProps & MemoryProps) {
   const [deck, setDeck] = useState<ReadonlyArray<string>>(() => {
     const chosen = shuffle([...emojiSet]).slice(0, pairs)
     return shuffle([...chosen, ...chosen])
@@ -169,8 +172,8 @@ export function Memory({ pairs, emojiSet, onClose }: GameProps & MemoryProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`记忆翻牌 ${pairs} 对`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span><span>已配: <b>{matched.size / 2}</b>/{pairs}</span></div>
+      <Header title={t('memory.title', { pairs })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span><span>{t('memory.matchedLabel')}: <b>{matched.size / 2}</b>/{pairs}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: 'min(320px, 80vw)' }}>
         {deck.map((emoji, i) => {
           const shown = flipped.includes(i) || matched.has(i)
@@ -189,8 +192,8 @@ export function Memory({ pairs, emojiSet, onClose }: GameProps & MemoryProps) {
       </div>
       {won && (
         <>
-          <Banner kind="win" text={`完成！用了 ${moves} 步`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('memory.done', { n: moves })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       )}
     </div>
@@ -200,7 +203,7 @@ export function Memory({ pairs, emojiSet, onClose }: GameProps & MemoryProps) {
 // ─── Simon ─────────────────────────────────────────────────
 export interface SimonProps { rounds: number }
 /** Simon memory sequence game. */
-export function Simon({ rounds, onClose }: GameProps & SimonProps) {
+export function Simon({ rounds, onClose, t }: GameProps & SimonProps) {
   const COLORS: ReadonlyArray<{ id: number; color: string; tone: string }> = [
     { id: 0, color: '#e74c3c', tone: '329.63' },
     { id: 1, color: '#2ecc71', tone: '261.63' },
@@ -260,9 +263,9 @@ export function Simon({ rounds, onClose }: GameProps & SimonProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title="西蒙记忆" onClose={onClose} />
+      <Header title={t('simon.title')} onClose={onClose} t={t} />
       <div className={css.stats}>
-        <span>回合: <b>{seq.length}</b>/{rounds}</span>
+        <span>{t('simon.roundsLabel')}: <b>{seq.length}</b>/{rounds}</span>
       </div>
       <div className={css.canvasWrap}>
         <div style={{ width: 'min(280px, 75vw)', aspectRatio: '1', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
@@ -282,10 +285,10 @@ export function Simon({ rounds, onClose }: GameProps & SimonProps) {
           ))}
         </div>
       </div>
-      {done === 'win' && <Banner kind="win" text={`通关！${rounds} 回合全过`} />}
-      {done === 'lose' && <Banner kind="lose" text={`失败于第 ${seq.length} 回合`} />}
-      {(done !== null || !started) && <button type="button" className={css.btn} onClick={() => void start()}>{started ? '再来' : '开始'}</button>}
-      {started && done === null && <div className={css.hint}>{playing ? '记住顺序…' : '按顺序点击'}</div>}
+      {done === 'win' && <Banner kind="win" text={t('simon.won', { n: rounds })} />}
+      {done === 'lose' && <Banner kind="lose" text={t('simon.lost', { n: seq.length })} />}
+      {(done !== null || !started) && <button type="button" className={css.btn} onClick={() => void start()}>{started ? t('common.replay') : t('common.start')}</button>}
+      {started && done === null && <div className={css.hint}>{playing ? t('simon.memorize') : t('simon.tap')}</div>}
     </div>
   )
 }
@@ -293,7 +296,7 @@ export function Simon({ rounds, onClose }: GameProps & SimonProps) {
 // ─── Lights Out ────────────────────────────────────────────
 export interface LightsOutProps { size: number; scrambleMoves: number }
 /** Lights Out puzzle: toggle cells to turn all off. */
-export function LightsOut({ size, scrambleMoves, onClose }: GameProps & LightsOutProps) {
+export function LightsOut({ size, scrambleMoves, onClose, t }: GameProps & LightsOutProps) {
   const total = size * size
   const make = (): boolean[] => {
     const b = new Array(total).fill(false)
@@ -325,8 +328,8 @@ export function LightsOut({ size, scrambleMoves, onClose }: GameProps & LightsOu
 
   return (
     <div className={css.wrap}>
-      <Header title={`熄灯 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span></div>
+      <Header title={t('lights.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {board.map((on, i) => (
           <button
@@ -340,11 +343,11 @@ export function LightsOut({ size, scrambleMoves, onClose }: GameProps & LightsOu
       </div>
       {won ? (
         <>
-          <Banner kind="win" text={`完成！${moves} 步`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('common.doneMoves', { n: moves })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
     </div>
   )
@@ -353,7 +356,7 @@ export function LightsOut({ size, scrambleMoves, onClose }: GameProps & LightsOu
 // ─── 15-Puzzle (Sliding) ───────────────────────────────────
 export interface SlidePuzzleProps { size: number }
 /** NxN sliding puzzle. */
-export function SlidePuzzle({ size, onClose }: GameProps & SlidePuzzleProps) {
+export function SlidePuzzle({ size, onClose, t }: GameProps & SlidePuzzleProps) {
   const total = size * size
   const make = (): number[] => {
     const arr = range(total - 1).map(i => i + 1)
@@ -389,8 +392,8 @@ export function SlidePuzzle({ size, onClose }: GameProps & SlidePuzzleProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`数字华容道 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span></div>
+      <Header title={t('slide.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {board.map((v, i) => (
           <button
@@ -406,11 +409,11 @@ export function SlidePuzzle({ size, onClose }: GameProps & SlidePuzzleProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text={`完成！${moves} 步`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('common.doneMoves', { n: moves })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
     </div>
   )
@@ -419,7 +422,7 @@ export function SlidePuzzle({ size, onClose }: GameProps & SlidePuzzleProps) {
 // ─── Peg Solitaire ─────────────────────────────────────────
 export interface PegProps { size: number }
 /** Cross peg solitaire (simplified to NxN with hole in middle). */
-export function Peg({ size, onClose }: GameProps & PegProps) {
+export function Peg({ size, onClose, t }: GameProps & PegProps) {
   type Cell = 'peg' | 'hole' | 'out'
   const make = (): Cell[] => {
     const b: Cell[] = new Array(size * size).fill('peg')
@@ -466,8 +469,8 @@ export function Peg({ size, onClose }: GameProps & PegProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`独立钻石 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>剩余: <b>{pegCount}</b></span></div>
+      <Header title={t('peg.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.remaining')}: <b>{pegCount}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {board.map((c, i) => (
           <button
@@ -483,13 +486,13 @@ export function Peg({ size, onClose }: GameProps & PegProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text="完美！只剩一颗" />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('peg.perfect')} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
-      <div className={css.hint}>选一颗，跳过相邻珠子到空位（吃掉中间）</div>
+      <div className={css.hint}>{t('peg.hint')}</div>
     </div>
   )
 }
@@ -497,7 +500,7 @@ export function Peg({ size, onClose }: GameProps & PegProps) {
 // ─── Mastermind ────────────────────────────────────────────
 export interface MastermindProps { length: number; colors: number; guesses: number }
 /** Mastermind codebreaker. */
-export function Mastermind({ length, colors, guesses, onClose }: GameProps & MastermindProps) {
+export function Mastermind({ length, colors, guesses, onClose, t }: GameProps & MastermindProps) {
   const [answer, setAnswer] = useState<number[]>(() => Array.from({ length }, () => randInt(0, colors - 1)))
   const [history, setHistory] = useState<ReadonlyArray<{ guess: number[]; black: number; white: number }>>([])
   const [current, setCurrent] = useState<number[]>(() => new Array(length).fill(-1))
@@ -541,8 +544,8 @@ export function Mastermind({ length, colors, guesses, onClose }: GameProps & Mas
 
   return (
     <div className={css.wrap}>
-      <Header title={`大师码 ${length}位${colors}色`} onClose={onClose} />
-      <div className={css.stats}><span>已猜: <b>{history.length}</b>/{guesses}</span></div>
+      <Header title={t('mastermind.title', { length, colors })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('numguess.guessed')}: <b>{history.length}</b>/{guesses}</span></div>
       {history.map((h, i) => (
         <div key={i} className={css.row} style={{ justifyContent: 'space-between', padding: '4px 8px', background: '#1a1d24', borderRadius: '6px' }}>
           <div className={css.row} style={{ gap: '4px' }}>
@@ -550,7 +553,7 @@ export function Mastermind({ length, colors, guesses, onClose }: GameProps & Mas
               <span key={j} style={{ width: '20px', height: '20px', borderRadius: '50%', background: PALETTE[c] }} />
             ))}
           </div>
-          <span style={{ fontSize: '11px' }}>黑 {h.black} · 白 {h.white}</span>
+          <span style={{ fontSize: '11px' }}>{t('mastermind.hintRow', { black: h.black, white: h.white })}</span>
         </div>
       ))}
       {done === null && (
@@ -565,16 +568,16 @@ export function Mastermind({ length, colors, guesses, onClose }: GameProps & Mas
               />
             ))}
           </div>
-          <div className={css.hint}>点击切换颜色</div>
+          <div className={css.hint}>{t('mastermind.clickColor')}</div>
           <div className={css.row}>
-            <button type="button" className={css.btn} onClick={submit} disabled={current.some(c => c === -1)}>提交</button>
+            <button type="button" className={css.btn} onClick={submit} disabled={current.some(c => c === -1)}>{t('common.submit')}</button>
           </div>
         </>
       )}
-      {done === 'win' && <Banner kind="win" text={`破解！用了 ${history.length} 次`} />}
-      {done === 'lose' && <Banner kind="lose" text={`失败！答案是 ${answer.join(' ')}`} />}
-      {done !== null && <button type="button" className={css.btn} onClick={reset}>再来</button>}
-      <div className={css.hint}>黑=对色对位 · 白=对色错位</div>
+      {done === 'win' && <Banner kind="win" text={t('mastermind.won', { n: history.length })} />}
+      {done === 'lose' && <Banner kind="lose" text={t('mastermind.lost', { answer: answer.join(' ') })} />}
+      {done !== null && <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>}
+      <div className={css.hint}>{t('mastermind.legend')}</div>
     </div>
   )
 }
@@ -582,7 +585,7 @@ export function Mastermind({ length, colors, guesses, onClose }: GameProps & Mas
 // ─── 24-Game ───────────────────────────────────────────────
 export interface TwentyFourProps { rounds: number }
 /** Make 24 from 4 numbers using +, -, *, /. */
-export function TwentyFour({ rounds, onClose }: GameProps & TwentyFourProps) {
+export function TwentyFour({ rounds, onClose, t }: GameProps & TwentyFourProps) {
   const makeNums = (): number[] => {
     for (let i = 0; i < 100; i++) {
       const nums = Array.from({ length: 4 }, () => randInt(1, 13))
@@ -625,22 +628,22 @@ export function TwentyFour({ rounds, onClose }: GameProps & TwentyFourProps) {
   if (done) {
     return (
       <div className={css.wrap}>
-        <Header title="算24点" onClose={onClose} />
-        <Banner kind="info" text={`${rounds} 轮答对 ${correct} 轮`} />
-        <button type="button" className={css.btn} onClick={reset}>再来</button>
+        <Header title={t('twentyfour.title')} onClose={onClose} t={t} />
+        <Banner kind="info" text={t('twentyfour.result', { total: rounds, correct })} />
+        <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
       </div>
     )
   }
   return (
     <div className={css.wrap}>
-      <Header title={`算24点 第${round + 1}/${rounds}`} onClose={onClose} />
+      <Header title={t('twentyfour.progress', { n: round + 1, total: rounds })} onClose={onClose} t={t} />
       <div className={css.row} style={{ gap: '12px' }}>
         {nums.map((n, i) => <div key={i} className={css.huge} style={{ fontSize: '32px' }}>{n}</div>)}
       </div>
       {revealed ? (
         <>
-          <Banner kind="win" text="答对！" />
-          <button type="button" className={css.btn} onClick={next}>{round + 1 >= rounds ? '查看结果' : '下一题'}</button>
+          <Banner kind="win" text={t('twentyfour.correct')} />
+          <button type="button" className={css.btn} onClick={next}>{round + 1 >= rounds ? t('common.viewResult') : t('common.nextQuestion')}</button>
         </>
       ) : (
         <>
@@ -650,12 +653,12 @@ export function TwentyFour({ rounds, onClose }: GameProps & TwentyFourProps) {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') submit() }}
-            placeholder="如: (3+3)*8/2"
+            placeholder={t('twentyfour.placeholder')}
             autoFocus
           />
           <div className={css.row}>
-            <button type="button" className={css.btn} onClick={submit}>提交</button>
-            <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRevealed(true)}>放弃</button>
+            <button type="button" className={css.btn} onClick={submit}>{t('common.submit')}</button>
+            <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => setRevealed(true)}>{t('common.giveUp')}</button>
           </div>
         </>
       )}
@@ -671,7 +674,7 @@ export interface WaterProps { caps: number[]; target: number }
  * empty (drain) and pour between two jugs. Solvable iff target is a positive
  * multiple of gcd(caps) and not larger than the biggest jug.
  */
-export function Water({ caps, target, onClose }: GameProps & WaterProps) {
+export function Water({ caps, target, onClose, t }: GameProps & WaterProps) {
   const make = (): number[] => caps.map(() => 0)
   const [state, setState] = useState<number[]>(make)
   const [sel, setSel] = useState<number | null>(null)
@@ -713,8 +716,8 @@ export function Water({ caps, target, onClose }: GameProps & WaterProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`倒水 目标${target}L`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span></div>
+      <Header title={t('water.title', { target })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span></div>
       <div className={css.row} style={{ gap: '8px', alignItems: 'flex-end' }}>
         {caps.map((cap, i) => {
           const v = state[i] ?? 0
@@ -739,17 +742,17 @@ export function Water({ caps, target, onClose }: GameProps & WaterProps) {
         })}
       </div>
       <div className={css.row}>
-        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(fill)}>灌满</button>
-        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(empty)}>倒空</button>
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(fill)}>{t('water.fill')}</button>
+        <button type="button" className={css.btn} disabled={sel === null || won || !feasible} onClick={() => tool(empty)}>{t('water.empty')}</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       </div>
       {won ? (
-        <Banner kind="win" text={`完成！${moves} 步`} />
+        <Banner kind="win" text={t('common.doneMoves', { n: moves })} />
       ) : (
-        sel !== null && <div className={css.hint}>已选 {sel + 1} 号瓶（{caps[sel]}L）</div>
+        sel !== null && <div className={css.hint}>{t('water.selected', { sel: sel + 1, cap: caps[sel] })}</div>
       )}
-      {!feasible && <Banner kind="info" text="此配置无法量出目标，请选择其他谜题" />}
-      <div className={css.hint}>先选源瓶，再选目标瓶倒入；或对已选瓶「灌满 / 倒空」</div>
+      {!feasible && <Banner kind="info" text={t('water.infeasible')} />}
+      <div className={css.hint}>{t('water.hint')}</div>
     </div>
   )
 }
@@ -757,7 +760,7 @@ export function Water({ caps, target, onClose }: GameProps & WaterProps) {
 // ─── Tower of Hanoi ────────────────────────────────────────
 export interface HanoiProps { disks: number }
 /** Tower of Hanoi. */
-export function Hanoi({ disks, onClose }: GameProps & HanoiProps) {
+export function Hanoi({ disks, onClose, t }: GameProps & HanoiProps) {
   const [pegs, setPegs] = useState<number[][]>(() => [range(disks).map(i => disks - i).reverse(), [], []])
   const [sel, setSel] = useState<number | null>(null)
   const [moves, setMoves] = useState(0)
@@ -783,8 +786,8 @@ export function Hanoi({ disks, onClose }: GameProps & HanoiProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`汉诺塔 ${disks}盘`} onClose={onClose} />
-      <div className={css.stats}><span>步数: <b>{moves}</b></span><span>最优: <b>{minMoves}</b></span></div>
+      <Header title={t('hanoi.title', { disks })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.moves')}: <b>{moves}</b></span><span>{t('hanoi.optimal')}: <b>{minMoves}</b></span></div>
       <div className={css.row} style={{ gap: '20px', alignItems: 'flex-end', minHeight: '140px' }}>
         {pegs.map((p, i) => (
           <button
@@ -804,11 +807,11 @@ export function Hanoi({ disks, onClose }: GameProps & HanoiProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text={`完成！${moves} 步（最优 ${minMoves}）`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('hanoi.done', { n: moves, min: minMoves })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
     </div>
   )
@@ -817,7 +820,7 @@ export function Hanoi({ disks, onClose }: GameProps & HanoiProps) {
 // ─── Connect Four ──────────────────────────────────────────
 export interface Connect4Props { cols: number; rows: number; ai: boolean }
 /** Connect-4 drop game. */
-export function Connect4({ cols, rows, ai, onClose }: GameProps & Connect4Props) {
+export function Connect4({ cols, rows, ai, onClose, t }: GameProps & Connect4Props) {
   type Cell = 'R' | 'Y' | null
   const [board, setBoard] = useState<Cell[]>(() => new Array(cols * rows).fill(null))
   const [turn, setTurn] = useState<'R' | 'Y'>('R')
@@ -870,12 +873,12 @@ export function Connect4({ cols, rows, ai, onClose }: GameProps & Connect4Props)
 
   useEffect(() => {
     if (ai && turn === 'Y' && winner === null) {
-      const t = window.setTimeout(() => {
+      const to = window.setTimeout(() => {
         let col: number
         do { col = randInt(0, cols - 1) } while (board[col] !== null && board.some((v, i) => i % cols < cols && v === null))
         play(col, 'Y')
       }, 400)
-      return () => window.clearTimeout(t)
+      return () => window.clearTimeout(to)
     }
     return undefined
   }, [ai, turn, winner, board, cols])
@@ -889,11 +892,13 @@ export function Connect4({ cols, rows, ai, onClose }: GameProps & Connect4Props)
     setBoard(new Array(cols * rows).fill(null)); setTurn('R'); setWinner(null)
   }
 
+  const colorName = (mark: 'R' | 'Y'): string => mark === 'R' ? t('connect4.red') : t('connect4.yellow')
+
   return (
     <div className={css.wrap}>
-      <Header title={`四连棋 ${cols}×${rows}`} onClose={onClose} />
+      <Header title={t('connect4.title', { cols, rows })} onClose={onClose} t={t} />
       <div className={css.stats}>
-        <span>{winner === null ? `轮到 ${turn === 'R' ? '红' : '黄'}` : winner === 'draw' ? '平局' : `${winner === 'R' ? '红' : '黄'} 胜`}</span>
+        <span>{winner === null ? t('connect4.turn', { color: colorName(turn) }) : winner === 'draw' ? t('common.draw') : t('connect4.winner', { color: colorName(winner) })}</span>
       </div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: 'min(320px, 80vw)', gap: '2px' }}>
         {board.map((v, i) => {
@@ -915,7 +920,7 @@ export function Connect4({ cols, rows, ai, onClose }: GameProps & Connect4Props)
           )
         })}
       </div>
-      {winner !== null && <button type="button" className={css.btn} onClick={reset}>再来</button>}
+      {winner !== null && <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>}
     </div>
   )
 }
@@ -923,7 +928,7 @@ export function Connect4({ cols, rows, ai, onClose }: GameProps & Connect4Props)
 // ─── Knight's Tour ─────────────────────────────────────────
 export interface KnightProps { size: number }
 /** Knight's tour puzzle: visit every square. */
-export function Knight({ size, onClose }: GameProps & KnightProps) {
+export function Knight({ size, onClose, t }: GameProps & KnightProps) {
   const [pos, setPos] = useState<{ r: number; c: number } | null>(null)
   const [visited, setVisited] = useState<Set<string>>(() => new Set())
   const won = visited.size === size * size
@@ -943,8 +948,8 @@ export function Knight({ size, onClose }: GameProps & KnightProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`骑士巡游 ${size}×${size}`} onClose={onClose} />
-      <div className={css.stats}><span>已走: <b>{visited.size}</b>/{size * size}</span></div>
+      <Header title={t('knight.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('knight.visited')}: <b>{visited.size}</b>/{size * size}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
           const r = Math.floor(i / size); const c = i % size
@@ -970,13 +975,13 @@ export function Knight({ size, onClose }: GameProps & KnightProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text="完成巡游！" />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('knight.done')} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
-      <div className={css.hint}>点击起点 → 按 L 字走遍所有格子</div>
+      <div className={css.hint}>{t('knight.hint')}</div>
     </div>
   )
 }
@@ -984,7 +989,7 @@ export function Knight({ size, onClose }: GameProps & KnightProps) {
 // ─── Minesweeper ───────────────────────────────────────────
 export interface MinesProps { size: number; mines: number }
 /** Minesweeper. */
-export function Mines({ size, mines, onClose }: GameProps & MinesProps) {
+export function Mines({ size, mines, onClose, t }: GameProps & MinesProps) {
   type Cell = { mine: boolean; revealed: boolean; flagged: boolean; count: number }
   const make = (): Cell[] => {
     const b: Cell[] = new Array(size * size).fill(0).map(() => ({ mine: false, revealed: false, flagged: false, count: 0 }))
@@ -1054,8 +1059,8 @@ export function Mines({ size, mines, onClose }: GameProps & MinesProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`扫雷 ${mines}雷`} onClose={onClose} />
-      <div className={css.stats}><span>旗: <b>{flags}</b>/{mines}</span></div>
+      <Header title={t('mines.title', { mines })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('mines.flagsLabel')}: <b>{flags}</b>/{mines}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {board.map((c, i) => (
           <button
@@ -1072,11 +1077,11 @@ export function Mines({ size, mines, onClose }: GameProps & MinesProps) {
       </div>
       {done !== null && (
         <>
-          <Banner kind={done} text={done === 'win' ? '通关！' : '踩雷了'} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind={done} text={done === 'win' ? t('mines.won') : t('mines.lost')} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       )}
-      <div className={css.hint}>左键揭示 · 右键插旗</div>
+      <div className={css.hint}>{t('mines.hint')}</div>
     </div>
   )
 }
@@ -1084,7 +1089,7 @@ export function Mines({ size, mines, onClose }: GameProps & MinesProps) {
 // ─── Sudoku (mini 4x4 / 6x6) ───────────────────────────────
 export interface SudokuProps { size: number }
 /** Small sudoku (4 or 6 size). */
-export function Sudoku({ size, onClose }: GameProps & SudokuProps) {
+export function Sudoku({ size, onClose, t }: GameProps & SudokuProps) {
   const boxW = size === 4 ? 2 : 3
   const boxH = size === 4 ? 2 : 2
   const make = (): number[] => {
@@ -1129,7 +1134,7 @@ export function Sudoku({ size, onClose }: GameProps & SudokuProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`数独 ${size}×${size}`} onClose={onClose} />
+      <Header title={t('sudoku.title', { size })} onClose={onClose} t={t} />
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {user.map((v, i) => {
           const fixed = puzzle[i] !== 0
@@ -1157,10 +1162,10 @@ export function Sudoku({ size, onClose }: GameProps & SudokuProps) {
             {n + 1}
           </button>
         ))}
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => sel !== null && setVal(sel, 0)} disabled={sel === null}>清</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={() => sel !== null && setVal(sel, 0)} disabled={sel === null}>{t('sudoku.erase')}</button>
       </div>
-      {won && <Banner kind="win" text="完成！" />}
-      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>新局</button>
+      {won && <Banner kind="win" text={t('common.complete')} />}
+      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.new')}</button>
     </div>
   )
 }
@@ -1168,7 +1173,7 @@ export function Sudoku({ size, onClose }: GameProps & SudokuProps) {
 // ─── Nonogram (mini 5x5) ───────────────────────────────────
 export interface NonogramProps { size: number }
 /** Mini nonogram puzzle. */
-export function Nonogram({ size, onClose }: GameProps & NonogramProps) {
+export function Nonogram({ size, onClose, t }: GameProps & NonogramProps) {
   const make = (): boolean[] => {
     const b = new Array(size * size).fill(false)
     for (let i = 0; i < size * size; i++) b[i] = Math.random() > 0.5
@@ -1225,8 +1230,8 @@ export function Nonogram({ size, onClose }: GameProps & NonogramProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`数织 ${size}×${size}`} onClose={onClose} />
-      {won && <Banner kind="win" text="完成！" />}
+      <Header title={t('nonogram.title', { size })} onClose={onClose} t={t} />
+      {won && <Banner kind="win" text={t('common.complete')} />}
       <div style={{ display: 'grid', gridTemplateColumns: `auto repeat(${size}, 24px)`, gap: '2px', justifyContent: 'center' }}>
         <div />
         {colHints.map((h, i) => (
@@ -1259,8 +1264,8 @@ export function Nonogram({ size, onClose }: GameProps & NonogramProps) {
           </>
         ))}
       </div>
-      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
-      <div className={css.hint}>点击循环：空 → 填 → 标记</div>
+      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
+      <div className={css.hint}>{t('nonogram.hint')}</div>
     </div>
   )
 }
@@ -1268,7 +1273,7 @@ export function Nonogram({ size, onClose }: GameProps & NonogramProps) {
 // ─── 2048 (mini) ───────────────────────────────────────────
 export interface Game2048Props { size: number; target: number }
 /** Mini 2048. */
-export function Game2048({ size, target, onClose }: GameProps & Game2048Props) {
+export function Game2048({ size, target, onClose, t }: GameProps & Game2048Props) {
   type Grid = number[][]
   const empty = (): Grid => Array.from({ length: size }, () => new Array(size).fill(0))
   const addTile = (g: Grid): Grid => {
@@ -1344,8 +1349,8 @@ export function Game2048({ size, target, onClose }: GameProps & Game2048Props) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`2048 目标${target}`} onClose={onClose} />
-      <div className={css.stats}><span>分数: <b>{score}</b></span></div>
+      <Header title={t('game2048.title', { target })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('common.score')}: <b>{score}</b></span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {grid.flat().map((v, i) => (
           <div
@@ -1357,8 +1362,8 @@ export function Game2048({ size, target, onClose }: GameProps & Game2048Props) {
           </div>
         ))}
       </div>
-      {won && <Banner kind="win" text={`达成 ${target}！`} />}
-      {over && <Banner kind="lose" text="无可移动" />}
+      {won && <Banner kind="win" text={t('game2048.won', { target })} />}
+      {over && <Banner kind="lose" text={t('game2048.over')} />}
       <div className={css.row}>
         <button type="button" className={css.btn} onClick={() => move('up')}>↑</button>
         <div className={css.row}>
@@ -1367,7 +1372,7 @@ export function Game2048({ size, target, onClose }: GameProps & Game2048Props) {
           <button type="button" className={css.btn} onClick={() => move('right')}>→</button>
         </div>
       </div>
-      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+      <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
     </div>
   )
 }
@@ -1375,7 +1380,7 @@ export function Game2048({ size, target, onClose }: GameProps & Game2048Props) {
 // ─── N-Queens Counter ──────────────────────────────────────
 export interface NQueensProps { size: number }
 /** Place N queens without threats. */
-export function NQueens({ size, onClose }: GameProps & NQueensProps) {
+export function NQueens({ size, onClose, t }: GameProps & NQueensProps) {
   const [queens, setQueens] = useState<Set<number>>(() => new Set())
   const placed = queens.size
   const won = placed === size
@@ -1406,8 +1411,8 @@ export function NQueens({ size, onClose }: GameProps & NQueensProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`${size}皇后`} onClose={onClose} />
-      <div className={css.stats}><span>已放: <b>{placed}</b>/{size}</span></div>
+      <Header title={t('nqueens.title', { size })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('nqueens.placed')}: <b>{placed}</b>/{size}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
           const r = Math.floor(i / size); const c = i % size
@@ -1433,13 +1438,13 @@ export function NQueens({ size, onClose }: GameProps & NQueensProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text="完成！" />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('common.complete')} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
-        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+        <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
       )}
-      <div className={css.hint}>放 N 个皇后互不攻击</div>
+      <div className={css.hint}>{t('nqueens.hint', { n: size })}</div>
     </div>
   )
 }
@@ -1451,7 +1456,7 @@ export interface PathfindProps { size: number; length: number }
  * tile exactly once (a "one-stroke" path). Click a tile to extend the path
  * from the last tile; it can only continue onto an adjacent, unvisited tile.
  */
-export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
+export function Pathfind({ size, length, onClose, t }: GameProps & PathfindProps) {
   const [path, setPath] = useState<number[]>([])
   const won = path.length === length
   const last = path[path.length - 1]
@@ -1473,8 +1478,8 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
 
   return (
     <div className={css.wrap}>
-      <Header title={`一笔画 ${length}格`} onClose={onClose} />
-      <div className={css.stats}><span>已走: <b>{path.length}</b>/{length}</span></div>
+      <Header title={t('pathfind.title', { length })} onClose={onClose} t={t} />
+      <div className={css.stats}><span>{t('knight.visited')}: <b>{path.length}</b>/{length}</span></div>
       <div className={css.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, width: 'min(280px, 75vw)' }}>
         {range(size * size).map(i => {
           const idx = path.indexOf(i)
@@ -1497,17 +1502,17 @@ export function Pathfind({ size, length, onClose }: GameProps & PathfindProps) {
       </div>
       {won ? (
         <>
-          <Banner kind="win" text={`完成！${path.length} 格全部连成一条线`} />
-          <button type="button" className={css.btn} onClick={reset}>再来</button>
+          <Banner kind="win" text={t('pathfind.done', { n: path.length })} />
+          <button type="button" className={css.btn} onClick={reset}>{t('common.replay')}</button>
         </>
       ) : (
         <div className={css.row}>
-          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={undo} disabled={path.length === 0}>撤销</button>
-          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>重置</button>
+          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={undo} disabled={path.length === 0}>{t('common.undo')}</button>
+          <button type="button" className={`${css.btn} ${css.secondary}`} onClick={reset}>{t('common.reset')}</button>
         </div>
       )}
-      {stuck && <Banner kind="info" text="没有可走的格子了——撤销几步换条路线，或重置重来" />}
-      <div className={css.hint}>从任意格子开始，一格接一格走完全部 {length} 格（必须相邻、不能重复），亮格是可走的下一点</div>
+      {stuck && <Banner kind="info" text={t('pathfind.stuck')} />}
+      <div className={css.hint}>{t('pathfind.hint', { length })}</div>
     </div>
   )
 }

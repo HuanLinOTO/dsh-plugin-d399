@@ -24,6 +24,7 @@ import { getRegistrySnapshot, subscribeRegistry, type D399GamesService, type Gam
 import { useSessionRunning } from './useSessionRunning.ts'
 import type { BookmarkStore } from './games/webframe/bookmarks.ts'
 import { BookmarkPanel } from './games/webframe/BookmarkPanel.tsx'
+import { NS, type Translate } from './locales.ts'
 import css from './D399.module.css'
 
 /** Display mode of the overlay. */
@@ -34,6 +35,25 @@ export interface D399Config {
   enabled: boolean
   message: string
   buttonText: string
+}
+
+/**
+ * Bind the plugin's translate function and re-render on locale changes
+ * (DSH locale switch or a better-locale override bump both notify the
+ * locale service subscribers). The bound `t` reads the active locale at
+ * call time, so a fresh render picks up the new language immediately.
+ */
+function useLocaleT(ctx: ClientContext): Translate {
+  const [revision, setRevision] = useState(0)
+  useEffect(() => ctx.locale.subscribe(() => setRevision(r => r + 1)), [ctx])
+  const t = useMemo(() => ctx.locale.bind(NS) as Translate, [ctx])
+  void revision
+  return t
+}
+
+/** Menu display name: localized titleKey (e.g. match3) or the literal name. */
+function gameTitle(g: Game, t: Translate): string {
+  return g.titleKey !== undefined ? t(g.titleKey) : g.name
 }
 
 /** Subscribe to the game registry snapshot (useSyncExternalStore glue). */
@@ -90,6 +110,7 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
 }) {
   const running = useSessionRunning(ctx)
   const games = useGames(registry)
+  const t = useLocaleT(ctx)
   const [mode, setMode] = useState<Mode>('hidden')
   /** Whether the user dismissed the teaser this generation cycle. */
   const [dismissedThisCycle, setDismissedThisCycle] = useState(false)
@@ -167,26 +188,26 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
           <button type="button" className={css.teaserBtn} onClick={openMenu}>
             {config.buttonText}
           </button>
-          <button type="button" className={css.teaserClose} onClick={() => { setMode('hidden'); setDismissedThisCycle(true) }} aria-label="dismiss">✕</button>
+          <button type="button" className={css.teaserClose} onClick={() => { setMode('hidden'); setDismissedThisCycle(true) }} aria-label={t('menu.dismiss')}>✕</button>
         </div>
       )}
       {mode === 'menu' && (
         <div className={css.menu}>
           <div className={css.menuHeader}>
-            <span className={css.menuTitle}>🎮 贪玩蓝鲸</span>
+            <span className={css.menuTitle}>{t('menu.title')}</span>
             <button type="button" className={css.closeBtn} onClick={closeAll}>✕</button>
           </div>
           <div className={css.gameList}>
-            {games.length === 0 && <span className={css.empty}>暂无可用游戏</span>}
+            {games.length === 0 && <span className={css.empty}>{t('menu.empty')}</span>}
             {groups.length > 1 && (
               <button type="button" className={css.foldAll} onClick={toggleAll}>
-                {allCollapsed ? '全部展开' : '全部收起'}
+                {allCollapsed ? t('menu.expandAll') : t('menu.collapseAll')}
               </button>
             )}
             {standalone.map(g => (
               <button key={g.id} type="button" className={css.gameCard} onClick={() => startGame(g.id)}>
                 {g.icon !== undefined && <span className={css.gameIcon}>{g.icon}</span>}
-                <span className={css.gameName}>{g.name}</span>
+                <span className={css.gameName}>{gameTitle(g, t)}</span>
               </button>
             ))}
             {groups.map(({ group, games: memberGames }) => {
@@ -207,7 +228,7 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
                     <div className={css.foldBody}>
                       {memberGames.map(g => (
                         <button key={g.id} type="button" className={css.gameCardNested} onClick={() => startGame(g.id)}>
-                          <span className={css.gameName}>{g.name}</span>
+                          <span className={css.gameName}>{gameTitle(g, t)}</span>
                         </button>
                       ))}
                     </div>
@@ -218,6 +239,7 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
           </div>
           <BookmarkPanel
             store={bookmarkStore}
+            t={t}
             onOpenBookmark={(key) => startGame(`webframe:${key}`)}
           />
         </div>
@@ -225,12 +247,12 @@ export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
       {mode === 'playing' && activeGame !== undefined && (
         <div className={css.gameModal}>
           <div className={css.gameHeader}>
-            <button type="button" className={css.backBtn} onClick={backToMenu}>← 菜单</button>
+            <button type="button" className={css.backBtn} onClick={backToMenu}>← {t('menu.back')}</button>
             <span className={css.gameTitle}>{activeGame.icon !== undefined ? `${activeGame.icon} ` : ''}{activeGame.name}</span>
             <button type="button" className={css.closeBtn} onClick={closeAll}>✕</button>
           </div>
           <div className={css.gameBody}>
-            <activeGame.Component onClose={backToMenu} />
+            <activeGame.Component onClose={backToMenu} t={t} />
           </div>
         </div>
       )}

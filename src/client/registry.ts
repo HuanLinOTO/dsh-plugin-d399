@@ -8,6 +8,7 @@
  */
 import type { ComponentType } from 'react'
 import type { GameProps } from './games/types.ts'
+import type { D399Key } from './locales.ts'
 
 export type { GameProps }
 
@@ -31,6 +32,12 @@ export interface Game {
   icon?: string
   /** The game component; mounted when the user picks this game. */
   Component: ComponentType<GameProps>
+  /**
+   * Optional localized menu name. When present, the overlay renders
+   * `t(titleKey)` instead of `name` (names are otherwise content data —
+   * third-party games and the mini catalog keep their literal display name).
+   */
+  titleKey?: D399Key
   /**
    * Optional group. Games sharing a group id collapse into one foldable
    * menu entry (header + expandable variant list); absent = standalone.

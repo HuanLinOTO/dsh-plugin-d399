@@ -19,8 +19,9 @@ import css from './Match3.module.css'
 
 /**
  * @param onClose - close the game modal.
+ * @param t - locale translate function.
  */
-export function Match3({ onClose }: GameProps) {
+export function Match3({ onClose, t }: GameProps) {
   const [board, setBoard] = useState<Board>(() => generateBoard())
   const [score, setScore] = useState(0)
   const [moves, setMoves] = useState(0)
@@ -77,12 +78,12 @@ export function Match3({ onClose }: GameProps) {
   return (
     <div className={css.wrap}>
       <div className={css.header}>
-        <h2 className={css.title}>消消乐</h2>
+        <h2 className={css.title}>{t('match3.title')}</h2>
         <div className={css.stats}>
-          <span>分数: <b>{score}</b></span>
-          <span>步数: <b>{moves}</b></span>
+          <span>{t('common.score')}: <b>{score}</b></span>
+          <span>{t('common.moves')}: <b>{moves}</b></span>
         </div>
-        <button type="button" className={css.closeBtn} onClick={onClose} aria-label="close">✕</button>
+        <button type="button" className={css.closeBtn} onClick={onClose} aria-label={t('common.close')}>✕</button>
       </div>
       <div
         className={css.grid}
@@ -107,8 +108,8 @@ export function Match3({ onClose }: GameProps) {
         })}
       </div>
       <div className={css.footer}>
-        <span className={css.hint}>点选相邻方块交换 · 三个同色消除</span>
-        <button type="button" className={css.actionBtn} onClick={restart}>重开</button>
+        <span className={css.hint}>{t('match3.hint')}</span>
+        <button type="button" className={css.actionBtn} onClick={restart}>{t('common.replay')}</button>
       </div>
     </div>
   )

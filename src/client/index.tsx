@@ -21,6 +21,8 @@ import { D399Overlay, type D399Config } from './D399Overlay.tsx'
 import { createGameRegistry, type D399GamesService } from './registry.ts'
 import { registerBuiltinGames } from './games/index.ts'
 import { BookmarkStore } from './games/webframe/bookmarks.ts'
+import { NS, en, zh, type BetterLocaleStoreLike, type LocaleLike } from './locales.ts'
+import { dicts } from './dictionaries.ts'
 
 export type { D399GamesService } from './registry.ts'
 export type { GameProps } from './games/types.ts'
@@ -30,11 +32,22 @@ declare module '@deepseek-ai/cordis' {
   interface Context {
     /** The d399 game registry service (provided by this plugin). */
     d399Games?: D399GamesService
+    /**
+     * DSH's locale service (provided by @deepseek-ai/dsh-client-locale),
+     * merged structurally here — the locale package's own merge is not
+     * imported into this bundle's compilation.
+     */
+    locale: LocaleLike
+    /**
+     * The better-locale override store (provided by dsh-plugin-better-locale),
+     * read via `ctx.get` — absent when better-locale is not installed.
+     */
+    betterLocale?: BetterLocaleStoreLike
   }
 }
 
-/** Required services: the client runtime (sessions + effect + provide). */
-export const inject = ['sessions']
+/** Required services: the client runtime (sessions + effect + provide) + locale. */
+export const inject = ['sessions', 'locale']
 
 /** Default config (overridable via cordis.patch.yml `config` block). */
 const DEFAULT_CONFIG: D399Config = {
@@ -67,6 +80,28 @@ export function apply(ctx: ClientContext, config?: unknown): void {
 
   // Expose as a cordis service so third-party plugins can `inject: ['d399Games']`.
   ctx.provide('d399Games', registry)
+
+  // Register the plugin's own copy namespace with DSH's locale service:
+  // zh/en dictionaries (the DSH translate chain renders both languages).
+  ctx.effect(
+    () => ctx.locale.register(NS, { zh, en }),
+    'dsh-d399: own copy namespace',
+  )
+
+  // Register the better-locale override dictionaries. Reuses the SAME key
+  // set as the zh/en copy, so picking an override language (and DSH being
+  // on `en`) renders every translation from dictionaries.ts. Optional —
+  // no-op when better-locale is not installed.
+  const betterLocale = ctx.get('betterLocale')
+  if (betterLocale) {
+    ctx.effect(
+      // Cast: the structural seam between the typed per-language dicts and
+      // the override store's index-signature API (runtime values are plain
+      // objects, carried literally).
+      () => betterLocale.register(NS, dicts as Record<string, Record<string, string>>),
+      'dsh-d399: better-locale override dicts',
+    )
+  }
 
   // Register the built-in game set; disposal rides ctx.effect.
   ctx.effect(() => registerBuiltinGames(registry), 'dsh-d399: built-in games')

@@ -9,6 +9,7 @@
  */
 import { createElement } from 'react'
 import type { D399GamesService, Game } from '../../registry.ts'
+import type { GameProps } from '../types.ts'
 import { WebFrame } from './WebFrame.tsx'
 
 /** One saved webpage bookmark. */
@@ -147,9 +148,10 @@ export class BookmarkStore {
     const icon = bookmark.icon ?? '🌐'
     const url = bookmark.url
     // Component is created via createElement so we can pass the extra `url`
-    // prop that WebFrame needs beyond the standard GameProps.
-    const Component = (_props: { onClose: () => void }) =>
-      createElement(WebFrame, { url, onClose: _props.onClose })
+    // prop that WebFrame needs beyond the standard GameProps; the overlay's
+    // `t` is forwarded so the iframe chrome follows the active locale.
+    const Component = (_props: GameProps) =>
+      createElement(WebFrame, { url, onClose: _props.onClose, t: _props.t })
     return { id, name, icon, Component }
   }
 }
