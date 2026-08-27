@@ -26,15 +26,14 @@ const CLIENT_EXTERNALS = [
   'react-dom',
   'react/jsx-runtime',
   '@deepseek-ai/cordis',
-  '@deepseek-ai/dsh-client-runtime',
-  '@deepseek-ai/dsh-client-runtime/client',
+  '@deepseek-ai/dsh-api-session-controller',
 ]
 
 /** DSH platform modules that stay external in the host bundles (peer deps). */
 const HOST_EXTERNALS = [
   '@deepseek-ai/cordis',
-  '@deepseek-ai/dsh-client-runtime',
   '@deepseek-ai/dsh-invariants',
+  '@deepseek-ai/dsh-api-session-controller',
 ]
 
 /** Virtual-id wrapper keeping module CSS away from rolldown's CSS pipeline. */

@@ -9,7 +9,7 @@
 - **Bundle form**: `cordis.patch.yml` inserts one plugin row; `package.json` has `dsh.bundle.patch`. No source patches to DSH staging.
 - **Client-only**: the host half (`src/index.ts`) has an empty `apply`. All work is in the browser half (`src/client/`).
 - **预构建 lib/**: `lib/` 入库，无 `prepare` 脚本（含 `@deepseek-ai/*` private peer → 必须预构建策略）。
-- **Peer deps**: cordis + react + react-dom + `@deepseek-ai/dsh-client-runtime` + `@deepseek-ai/dsh-invariants`（host 提供）。零运行时 npm 依赖。
+- **Peer deps**: cordis + react + react-dom + `@deepseek-ai/dsh-api-session-controller`（`ctx.sessions`）+ `@deepseek-ai/dsh-client-locale`（`ctx.locale`）+ `@deepseek-ai/dsh-invariants`（host 提供）。零运行时 npm 依赖。
 - **Game registry service**: `ctx.provide('d399Games', registry)` 暴露给第三方插件注册游戏。
 
 ## File responsibilities
