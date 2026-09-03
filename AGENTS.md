@@ -9,7 +9,7 @@
 - **Bundle form**: `cordis.patch.yml` inserts one plugin row; `package.json` has `dsh.bundle.patch`. No source patches to DSH staging.
 - **Client-only**: the host half (`src/index.ts`) has an empty `apply`. All work is in the browser half (`src/client/`).
 - **预构建 lib/**: `lib/` 入库，无 `prepare` 脚本（含 `@deepseek-ai/*` private peer → 必须预构建策略）。
-- **Peer deps**: cordis + react + react-dom + `@deepseek-ai/dsh-client-runtime` + `@deepseek-ai/dsh-invariants`（host 提供）。零运行时 npm 依赖。
+- **Peer deps**: cordis + react + react-dom + `@deepseek-ai/dsh-api-session-controller`（`ctx.sessions`）+ `@deepseek-ai/dsh-client-locale`（`ctx.locale`）。零运行时 npm 依赖。不发布 `./invariant`（rc.1 规则：无独立可分歧观察不得发布）。
 - **Game registry service**: `ctx.provide('d399Games', registry)` 暴露给第三方插件注册游戏。
 
 ## File responsibilities
@@ -17,7 +17,6 @@
 | File | Role |
 |------|------|
 | `src/index.ts` | Host entry: `name`, 空 `apply` |
-| `src/invariant.ts` | `./invariant` companion（空 installer） |
 | `src/client/index.tsx` | Client entry: `inject = ['sessions']`，provide d399Games 服务 + 注册内置游戏 + 挂载 overlay |
 | `src/client/registry.ts` | `D399GamesService` 实现 + `Game`/`GameProps` 类型 |
 | `src/client/useSessionRunning.ts` | `useSyncExternalStore` 订阅 current session 的 `running` |
@@ -44,7 +43,7 @@
 ```sh
 pnpm run typecheck    # tsc --noEmit（自身源码 0 错误；../dsh vendor 预存在错误忽略）
 pnpm test             # vitest run（wordle / match3 / 注册表 / mini catalog 单元测试）
-pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run build        # tsc + tsdown → lib/index.js, lib/client.js
 pnpm run bundle:client  # 只跑 tsdown，绕开 tsc 阶段（用于跳过 vendor 类型错误重建产物）
 ```
 

@@ -18,7 +18,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context } from '@deepseek-ai/cordis'
 import { useSyncExternalStore } from 'react'
 import { getRegistrySnapshot, subscribeRegistry, type D399GamesService, type Game, type GameGroup } from './registry.ts'
 import { useSessionRunning } from './useSessionRunning.ts'
@@ -43,7 +43,7 @@ export interface D399Config {
  * locale service subscribers). The bound `t` reads the active locale at
  * call time, so a fresh render picks up the new language immediately.
  */
-function useLocaleT(ctx: ClientContext): Translate {
+function useLocaleT(ctx: Context): Translate {
   const [revision, setRevision] = useState(0)
   useEffect(() => ctx.locale.subscribe(() => setRevision(r => r + 1)), [ctx])
   const t = useMemo(() => ctx.locale.bind(NS) as Translate, [ctx])
@@ -103,7 +103,7 @@ function bucketGames(games: readonly Game[]): { groups: GameGroupEntry[]; standa
  * @param bookmarkStore - the custom-webpage bookmark store (for the add-UI).
  */
 export function D399Overlay({ ctx, registry, config, bookmarkStore }: {
-  ctx: ClientContext
+  ctx: Context
   registry: D399GamesService
   config: D399Config
   bookmarkStore: BookmarkStore

@@ -14,7 +14,7 @@
  *
  * @module @huanlin/dsh-plugin-d399/client
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context } from '@deepseek-ai/cordis'
 import { createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { D399Overlay, type D399Config } from './D399Overlay.tsx'
@@ -73,7 +73,7 @@ function resolveConfig(raw: unknown): D399Config {
  * @param ctx - client root context.
  * @param config - cordis row config (loosely typed; resolved to D399Config).
  */
-export function apply(ctx: ClientContext, config?: unknown): void {
+export function apply(ctx: Context, config?: unknown): void {
   const resolved = resolveConfig(config)
   const registry = createGameRegistry()
   const bookmarkStore = new BookmarkStore(registry)

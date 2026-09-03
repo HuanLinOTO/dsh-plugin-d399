@@ -11,7 +11,8 @@
  * @module @huanlin/dsh-plugin-d399/client/useSessionRunning
  */
 import { useRef, useSyncExternalStore } from 'react'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context } from '@deepseek-ai/cordis'
+import type { ISessions } from '@deepseek-ai/dsh-api-session-controller/client'
 
 /** Slice of the sessions list store the overlay reads. */
 interface SessionListSlice {
@@ -29,8 +30,8 @@ interface RunningCache {
  * @param ctx - client root context (must carry `sessions`).
  * @returns whether the current session's model is generating.
  */
-export function useSessionRunning(ctx: ClientContext): boolean {
-  const list = ctx.sessions.list
+export function useSessionRunning(ctx: Context): boolean {
+  const list: ISessions['list'] = ctx.sessions.list
   const cacheRef = useRef<RunningCache>({ id: undefined, running: false })
 
   const getSnapshot = (): RunningCache => {
