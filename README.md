@@ -53,7 +53,6 @@
 ```
 src/
 ├── index.ts                     # host half: 空 apply
-├── invariant.ts                 # 包不变量伴生（空 installer）
 └── client/
     ├── index.tsx                # apply: provide d399Games 服务 + 注册内置游戏 + 挂载 overlay
     ├── registry.ts              # D399GamesService 实现 + Game 类型
@@ -122,7 +121,7 @@ overlay 是 `position: fixed` 的 DOM 贡献（portal 到 `document.body`），�
 pnpm install          # 安装开发依赖
 pnpm run typecheck    # tsc --noEmit（通过 ../dsh 解析 DSH 源码类型）
 pnpm test             # vitest run（wordle / match3 / 注册表 / mini catalog 单元测试）
-pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run build        # tsc + tsdown → lib/index.js, lib/client.js
 pnpm run bundle:client  # 只跑 tsdown，跳过 tsc（用于绕开 ../dsh vendor 的预存在类型错误）
 ```
 
@@ -180,3 +179,7 @@ pnpm run bundle:client  # 重建 lib/client.js 产物
 - 插件开发规范：`plugin-development-guide.md`
 - 范本插件：`dsh-spur`（client-only UI 插件 + 预构建 lib/）
 - DSH 客户端架构：`dsh/packages/client/AGENTS.md`
+
+## 关于 invariant
+
+本插件**不发布 `./invariant` 子路径导出**（v0.2.0 起移除）。原因：overlay 是自包含的 DOM 贡献，不存在独立可分歧的观察点，符合 DSH v0.1.2-rc.1 收紧后的 invariant 规则——「仅在独立观察可能分歧时才发布 `./invariant`；空 installer 与『检查服务存在/插件元数据』式的 invariant 均无效」。

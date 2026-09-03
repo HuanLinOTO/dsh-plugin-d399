@@ -19,7 +19,6 @@
     "paths": {
       "@deepseek-ai/cordis": ["C:/Users/Administrator/.dsh/source/current/vendor/cordis/lib/types/index.d.ts"],
       "@deepseek-ai/cosmokit": ["C:/Users/Administrator/.dsh/source/current/vendor/cosmokit/lib/types/index.d.ts"],
-      "@deepseek-ai/dsh-invariants": ["C:/Users/Administrator/.dsh/source/current/packages/runtime-diagnostics/invariants/lib/types/index.d.ts"],
       "@deepseek-ai/dsh-api-session-controller": ["C:/Users/Administrator/.dsh/source/current/packages/api/session-controller/lib/types/index.d.ts"],
       "@deepseek-ai/dsh-api-session-controller/client": ["C:/Users/Administrator/.dsh/source/current/packages/api/session-controller/lib/types/client/index.d.ts"]
     }
